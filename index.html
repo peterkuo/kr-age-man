@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Korea Man-Nai & Legal Age Slider — instant local comparison of Man-Nai, Yeon-Nai, traditional Korean age, and zodiac.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Korea Man-Nai & Legal Age Slider">
+  <meta property="og:description" content="Instant local comparison of Korean Man-Nai (legal full age), Yeon-Nai (alcohol/military year age), traditional Korean age, and zodiac.">
+  <title>Korea Man-Nai &amp; Legal Age Slider</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-block">
+        <div class="title-row">
+          <strong data-text="appTitle">Korea Man-Nai &amp; Age Slider</strong>
+          <span class="ver-meta" dir="ltr">
+            <small id="version"></small><small class="beta-tag">· Beta</small><small class="byline">by TaiOne</small>
+          </span>
+        </div>
+        <p class="subtitle" data-text="appSubtitle">KR · South Korea Legal &amp; Traditional Age</p>
+      </div>
+      <button id="help" type="button" aria-label="Help & Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <section class="trio-grid" aria-live="polite">
+      <article class="age-card is-primary">
+        <span class="card-label" data-text="manNaiLabel">Man-Nai</span>
+        <div class="age-value-row">
+          <output id="manNaiVal" class="age-num" dir="ltr">18</output>
+          <span id="manNaiUnit" class="age-unit">yrs</span>
+        </div>
+        <span class="card-sub" data-text="manNaiSub">Legal Full Age</span>
+        <span id="bdayStatus" class="status-pill">Before bday</span>
+      </article>
+
+      <article class="age-card">
+        <span class="card-label" data-text="yeonNaiLabel">Yeon-Nai</span>
+        <div class="age-value-row">
+          <output id="yeonNaiVal" class="age-num" dir="ltr">19</output>
+          <span class="age-unit" data-text="unitAge">yrs</span>
+        </div>
+        <span class="card-sub" data-text="yeonNaiSub">Alcohol · Military</span>
+      </article>
+
+      <article class="age-card">
+        <span class="card-label" data-text="koreanAgeLabel">Korean Age</span>
+        <div class="age-value-row">
+          <output id="koreanAgeVal" class="age-num" dir="ltr">20</output>
+          <span class="age-unit" data-text="unitAge">yrs</span>
+        </div>
+        <span class="card-sub" data-text="koreanAgeSub">Traditional</span>
+      </article>
+    </section>
+
+    <section class="zodiac-card" aria-label="Zodiac">
+      <div id="zodiacSeal" class="zodiac-seal" aria-hidden="true"></div>
+      <div class="zodiac-info">
+        <span class="card-label" data-text="zodiacLabel">Korean Zodiac · 60-Year Cycle</span>
+        <strong id="zodiacTitle" class="zodiac-title">Pig (Jeonghae)</strong>
+        <p id="zodiacNote" class="zodiac-note" hidden></p>
+      </div>
+    </section>
+
+    <section class="milestones-card" aria-labelledby="milestonesHeading">
+      <h2 id="milestonesHeading" class="section-heading" data-text="milestonesHeading">Korean Legal Thresholds</h2>
+      <div class="milestones-grid">
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mAlcohol">Alcohol &amp; Tobacco</span>
+          <span class="ms-rule" data-text="mAlcoholRule">Yeon-Nai 19</span>
+          <strong id="msAlcoholStatus" class="ms-status" dir="auto">Eligible</strong>
+        </div>
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mMilitary">Military Physical Exam</span>
+          <span class="ms-rule" data-text="mMilitaryRule">Yeon-Nai 19</span>
+          <strong id="msMilitaryStatus" class="ms-status" dir="auto">Eligible</strong>
+        </div>
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mVoteDrive">Voting &amp; Driver's License</span>
+          <span class="ms-rule" data-text="mVoteDriveRule">Man-Nai 18+</span>
+          <strong id="msVoteStatus" class="ms-status" dir="auto">Eligible</strong>
+        </div>
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mAdult">Civil Act Majority</span>
+          <span class="ms-rule" data-text="mAdultRule">Man-Nai 19</span>
+          <strong id="msAdultStatus" class="ms-status" dir="auto">From 2026-12-30</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-card">
+      <div class="year-header">
+        <label for="yearSlider" class="control-label" data-text="yearControlLabel">Birth Year Slider</label>
+        <div class="year-stepper" dir="ltr">
+          <button id="yearMinus" type="button" class="step-btn" aria-label="Decrease birth year by 1">−</button>
+          <span class="year-readout"><output id="yearDisplay">2007</output><small id="yearUnit"></small></span>
+          <button id="yearPlus" type="button" class="step-btn" aria-label="Increase birth year by 1">+</button>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <input id="yearSlider" type="range" min="1920" max="2026" step="1" value="2007" aria-label="Birth year slider">
+        <div class="slider-ticks" dir="ltr" aria-hidden="true">
+          <span>1920</span><span>1950</span><span>1980</span><span>2000</span><span id="maxYearTick">2026</span>
+        </div>
+      </div>
+
+      <div class="date-row">
+        <label class="field">
+          <span data-text="birthMonthLabel">Birth Month</span>
+          <select id="birthMonth"></select>
+        </label>
+        <label class="field">
+          <span data-text="birthDayLabel">Birth Day</span>
+          <select id="birthDay"></select>
+        </label>
+        <div class="field field-ref">
+          <label for="refDate" data-text="refDateLabel">Ref Date</label>
+          <div class="ref-wrap">
+            <input id="refDate" type="date" min="1920-01-01" max="2100-12-31">
+            <button id="refToday" type="button" class="today-btn" data-text="refToday" aria-label="Reset reference date to today">Today</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions-bar">
+      <button id="shareBtn" type="button" class="btn-primary">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5h3v3"/><path d="M16 4.5l-6.5 6.5"/><path d="M15 11v4.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5H9"/></svg>
+        <span data-text="shareBtn">Share · Copy Summary</span>
+      </button>
+      <button id="resetBtn" type="button" class="btn-secondary" data-text="resetBtn">Reset</button>
+    </div>
+
+    <p class="disclaimer-line" data-text="disclaimerMain"></p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-pref">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="guide-section">
+      <p id="guideIntro"></p>
+      <h3 data-text="guideAgesTitle">How the Three Ages Work</h3>
+      <p id="guideAgesBody"></p>
+      <h3 data-text="guideDisclaimerTitle">Legal Scope &amp; Disclaimer</h3>
+      <p id="guideDisclaimerBody"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="kr-age-man.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-age-man&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="undoBtn" type="button" data-text="undoBtn" hidden>Undo</button>
+  </div>
+</body>
+</html>

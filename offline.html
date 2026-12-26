@@ -1,0 +1,1592 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Korea Man-Nai & Legal Age Slider — instant local comparison of Man-Nai, Yeon-Nai, traditional Korean age, and zodiac.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Korea Man-Nai & Legal Age Slider">
+  <meta property="og:description" content="Instant local comparison of Korean Man-Nai (legal full age), Yeon-Nai (alcohol/military year age), traditional Korean age, and zodiac.">
+  <title>Korea Man-Nai &amp; Legal Age Slider</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --surface-alt: #ece9df;
+  --ink: #252826;
+  --muted: #59605b;
+  --accent: #2f5748;
+  --accent-soft: #e6efe9;
+  --line: #dfdcd2;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+:root { --top-gap: 40px; }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(28px, 4svh, 56px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 24px; }
+}
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+main {
+  width: min(100%, 44rem);
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+}
+
+header {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.title-block {
+  min-width: 0;
+  flex: 1;
+}
+.title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.ver-meta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.32em;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.78rem;
+  user-select: text;
+}
+.ver-meta .beta-tag {
+  font-weight: 600;
+  color: var(--accent);
+}
+.ver-meta .byline {
+  color: var(--muted);
+}
+.subtitle {
+  margin: 2px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+button, select, input, #offline {
+  font: inherit;
+  color: inherit;
+  touch-action: manipulation;
+}
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  padding: 8px 12px;
+  cursor: pointer;
+}
+button:active { filter: brightness(0.92); }
+button:disabled { opacity: 0.52; cursor: default; filter: none; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+#help {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+/* Comparison Trio */
+.trio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.age-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.age-card.is-primary {
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px rgba(47, 87, 72, 0.08);
+}
+.card-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.age-card.is-primary .card-label {
+  color: var(--accent);
+}
+.age-value-row {
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  margin-block: 1px;
+}
+.age-num {
+  font-size: clamp(1.55rem, 5vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  min-width: 2ch;
+}
+.age-unit {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.card-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.25;
+}
+.status-pill {
+  margin-top: 3px;
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+/* Zodiac Card */
+.zodiac-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 7px 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.zodiac-seal {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.zodiac-seal svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+.zodiac-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.zodiac-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.zodiac-note {
+  margin: 2px 0 0;
+  font-size: 0.73rem;
+  color: var(--muted);
+  line-height: 1.3;
+}
+.zodiac-note[hidden] { display: none; }
+
+/* Legal Milestones */
+.milestones-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}
+.section-heading {
+  margin: 0 0 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+.milestones-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.milestone-item {
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 5px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.ms-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.ms-rule {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.ms-status {
+  margin-top: 2px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ms-status.is-eligible {
+  color: var(--accent);
+}
+
+/* Controls Card */
+.controls-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 9px 11px;
+  display: grid;
+  gap: 7px;
+}
+.year-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.control-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.year-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.step-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+}
+.year-readout {
+  min-width: 4.9rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+.year-readout small {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-inline-start: 2px;
+}
+
+.slider-wrap {
+  display: grid;
+  gap: 4px;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 36px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+.slider-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 2px;
+}
+
+.date-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 8px;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.field > span, .field > label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.field select, .field input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.ref-wrap {
+  display: flex;
+  gap: 6px;
+  align-items: stretch;
+}
+.ref-wrap input[type="date"] {
+  flex: 1;
+  min-width: 0;
+}
+.today-btn {
+  min-width: 48px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+/* Action Bar */
+.actions-bar {
+  display: flex;
+  gap: 8px;
+}
+.btn-primary {
+  flex: 2;
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-secondary {
+  flex: 1;
+  background: var(--surface-alt);
+  color: var(--ink);
+  font-weight: 600;
+}
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+}
+
+.disclaimer-line {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Responsive fine-tuning */
+@media (max-width: 540px) {
+  .date-row {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .field-ref {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .field-ref > label {
+    white-space: nowrap;
+  }
+  .field-ref .ref-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+}
+@media (max-width: 360px) {
+  .milestones-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Help Dialog & Shared Kit Elements */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d; }
+dialog form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+h2 { margin: 0; font-size: 1.15rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 0.96rem; }
+dialog p { margin-top: 0.25rem; font-size: 0.92rem; line-height: 1.55; }
+.dialog-pref {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  margin-bottom: 12px;
+}
+.dialog-pref label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: 65%;
+  white-space: nowrap;
+  font-size: 0.92rem;
+}
+.guide-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: 0.92rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#update[hidden] { display: none; }
+#update { width: 100%; max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.94rem; }
+#offline { overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted, inherit); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--line, #e5e5dc); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+/* R098 Top-Layer Toast + Undo */
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.9rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+#toast:popover-open, #toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+#undoBtn[hidden] { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="title-block">
+        <div class="title-row">
+          <strong data-text="appTitle">Korea Man-Nai &amp; Age Slider</strong>
+          <span class="ver-meta" dir="ltr">
+            <small id="version"></small><small class="beta-tag">· Beta</small><small class="byline">by TaiOne</small>
+          </span>
+        </div>
+        <p class="subtitle" data-text="appSubtitle">KR · South Korea Legal &amp; Traditional Age</p>
+      </div>
+      <button id="help" type="button" aria-label="Help & Settings" aria-haspopup="dialog">?</button>
+    </header>
+
+    <section class="trio-grid" aria-live="polite">
+      <article class="age-card is-primary">
+        <span class="card-label" data-text="manNaiLabel">Man-Nai</span>
+        <div class="age-value-row">
+          <output id="manNaiVal" class="age-num" dir="ltr">18</output>
+          <span id="manNaiUnit" class="age-unit">yrs</span>
+        </div>
+        <span class="card-sub" data-text="manNaiSub">Legal Full Age</span>
+        <span id="bdayStatus" class="status-pill">Before bday</span>
+      </article>
+
+      <article class="age-card">
+        <span class="card-label" data-text="yeonNaiLabel">Yeon-Nai</span>
+        <div class="age-value-row">
+          <output id="yeonNaiVal" class="age-num" dir="ltr">19</output>
+          <span class="age-unit" data-text="unitAge">yrs</span>
+        </div>
+        <span class="card-sub" data-text="yeonNaiSub">Alcohol · Military</span>
+      </article>
+
+      <article class="age-card">
+        <span class="card-label" data-text="koreanAgeLabel">Korean Age</span>
+        <div class="age-value-row">
+          <output id="koreanAgeVal" class="age-num" dir="ltr">20</output>
+          <span class="age-unit" data-text="unitAge">yrs</span>
+        </div>
+        <span class="card-sub" data-text="koreanAgeSub">Traditional</span>
+      </article>
+    </section>
+
+    <section class="zodiac-card" aria-label="Zodiac">
+      <div id="zodiacSeal" class="zodiac-seal" aria-hidden="true"></div>
+      <div class="zodiac-info">
+        <span class="card-label" data-text="zodiacLabel">Korean Zodiac · 60-Year Cycle</span>
+        <strong id="zodiacTitle" class="zodiac-title">Pig (Jeonghae)</strong>
+        <p id="zodiacNote" class="zodiac-note" hidden></p>
+      </div>
+    </section>
+
+    <section class="milestones-card" aria-labelledby="milestonesHeading">
+      <h2 id="milestonesHeading" class="section-heading" data-text="milestonesHeading">Korean Legal Thresholds</h2>
+      <div class="milestones-grid">
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mAlcohol">Alcohol &amp; Tobacco</span>
+          <span class="ms-rule" data-text="mAlcoholRule">Yeon-Nai 19</span>
+          <strong id="msAlcoholStatus" class="ms-status" dir="auto">Eligible</strong>
+        </div>
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mMilitary">Military Physical Exam</span>
+          <span class="ms-rule" data-text="mMilitaryRule">Yeon-Nai 19</span>
+          <strong id="msMilitaryStatus" class="ms-status" dir="auto">Eligible</strong>
+        </div>
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mVoteDrive">Voting &amp; Driver's License</span>
+          <span class="ms-rule" data-text="mVoteDriveRule">Man-Nai 18+</span>
+          <strong id="msVoteStatus" class="ms-status" dir="auto">Eligible</strong>
+        </div>
+        <div class="milestone-item">
+          <span class="ms-name" data-text="mAdult">Civil Act Majority</span>
+          <span class="ms-rule" data-text="mAdultRule">Man-Nai 19</span>
+          <strong id="msAdultStatus" class="ms-status" dir="auto">From 2026-12-30</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls-card">
+      <div class="year-header">
+        <label for="yearSlider" class="control-label" data-text="yearControlLabel">Birth Year Slider</label>
+        <div class="year-stepper" dir="ltr">
+          <button id="yearMinus" type="button" class="step-btn" aria-label="Decrease birth year by 1">−</button>
+          <span class="year-readout"><output id="yearDisplay">2007</output><small id="yearUnit"></small></span>
+          <button id="yearPlus" type="button" class="step-btn" aria-label="Increase birth year by 1">+</button>
+        </div>
+      </div>
+      <div class="slider-wrap">
+        <input id="yearSlider" type="range" min="1920" max="2026" step="1" value="2007" aria-label="Birth year slider">
+        <div class="slider-ticks" dir="ltr" aria-hidden="true">
+          <span>1920</span><span>1950</span><span>1980</span><span>2000</span><span id="maxYearTick">2026</span>
+        </div>
+      </div>
+
+      <div class="date-row">
+        <label class="field">
+          <span data-text="birthMonthLabel">Birth Month</span>
+          <select id="birthMonth"></select>
+        </label>
+        <label class="field">
+          <span data-text="birthDayLabel">Birth Day</span>
+          <select id="birthDay"></select>
+        </label>
+        <div class="field field-ref">
+          <label for="refDate" data-text="refDateLabel">Ref Date</label>
+          <div class="ref-wrap">
+            <input id="refDate" type="date" min="1920-01-01" max="2100-12-31">
+            <button id="refToday" type="button" class="today-btn" data-text="refToday" aria-label="Reset reference date to today">Today</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions-bar">
+      <button id="shareBtn" type="button" class="btn-primary">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 4.5h3v3"/><path d="M16 4.5l-6.5 6.5"/><path d="M15 11v4.5a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 3 15.5v-9A1.5 1.5 0 0 1 4.5 5H9"/></svg>
+        <span data-text="shareBtn">Share · Copy Summary</span>
+      </button>
+      <button id="resetBtn" type="button" class="btn-secondary" data-text="resetBtn">Reset</button>
+    </div>
+
+    <p class="disclaimer-line" data-text="disclaimerMain"></p>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Settings</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <div class="dialog-pref">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <section class="guide-section">
+      <p id="guideIntro"></p>
+      <h3 data-text="guideAgesTitle">How the Three Ages Work</h3>
+      <p id="guideAgesBody"></p>
+      <h3 data-text="guideDisclaimerTitle">Legal Scope &amp; Disclaimer</h3>
+      <p id="guideDisclaimerBody"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=kr-age-man&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastMsg"></span>
+    <button id="undoBtn" type="button" data-text="undoBtn" hidden>Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A) Class region-locked app (KR): UI provides Korean (ko) and English (en),
+// with any other browser language safely falling back to English.
+const messages = {
+  "ko": {
+    "name": "한국어",
+    "appTitle": "만 나이·연 나이·띠",
+    "appSubtitle": "KR · 대한민국 법적·전통 나이 즉시 비교",
+    "language": "언어",
+    "auto": "자동 (기기에 맞춤)",
+    "help": "도움말 및 설정",
+    "close": "닫기",
+    "manNaiLabel": "만 나이",
+    "manNaiSub": "법적·행정 기준",
+    "yeonNaiLabel": "연 나이",
+    "yeonNaiSub": "주류·담배·병역",
+    "koreanAgeLabel": "세는 나이",
+    "koreanAgeSub": "전통 한국식",
+    "unitAge": "세",
+    "unitMonths": "개월",
+    "bdayPassed": "올해 생일 지남",
+    "bdayToday": "오늘이 생일",
+    "bdayBefore": "올해 생일 전 (D-{days})",
+    "bdayFuture": "기준일 이후 출생",
+    "bdayNextZero": "내년 생일 D-{days}",
+    "zodiacLabel": "출생 띠 · 60갑자",
+    "zodiacTitle": "{gapja}년 · {animal}띠",
+    "zodiacLunarNote": "1~2월 출생은 설날·입춘 기준 전년도({prevAnimal}띠)로 보기도 합니다.",
+    "milestonesHeading": "주요 법적 기준 (기준일 시점)",
+    "mAlcohol": "주류·담배 구매",
+    "mAlcoholRule": "연 19세 (청소년 보호법)",
+    "mMilitary": "병역판정검사",
+    "mMilitaryRule": "연 19세 (병역법)",
+    "mVoteDrive": "선거권·운전면허",
+    "mVoteDriveRule": "만 18세 이상",
+    "mAdult": "민법상 성년",
+    "mAdultRule": "만 19세 (민법 제4조)",
+    "mEligibleNow": "가능 · 해당",
+    "mEligibleFromYear": "{year}년 1월 1일부터",
+    "mEligibleFromDate": "{date}부터",
+    "mYearsLeft": "{years}년 남음",
+    "yearControlLabel": "출생연도 슬라이더",
+    "yearMinus": "출생연도 1년 줄이기",
+    "yearPlus": "출생연도 1년 늘리기",
+    "yearSliderAria": "출생연도 선택 슬라이더",
+    "birthMonthLabel": "출생 월",
+    "birthDayLabel": "출생 일",
+    "monthUnit": "{m}월",
+    "dayUnit": "{d}일",
+    "refDateLabel": "기준일",
+    "refToday": "오늘",
+    "refTodayAria": "기준일을 오늘로 되돌리기",
+    "shareBtn": "결과 공유 · 복사",
+    "resetBtn": "초기화",
+    "undoBtn": "되돌리기",
+    "copiedToast": "나이 비교 결과를 복사했습니다.",
+    "copyFailedToast": "복사할 수 없습니다. 아래 내용을 직접 선택해 주세요.",
+    "resetToast": "기본 예시 날짜로 초기화했습니다.",
+    "undoneToast": "이전 입력 날짜로 되돌렸습니다.",
+    "errorRecovery": "화면 처리 중 일시적 오류가 발생했습니다. 초기화 후 다시 시도하세요.",
+    "disclaimerMain": "※ 기기 내에서만 계산되는 참고용 정보이며 공식 법률·행정 판단을 대신하지 않습니다. (근거: 행정기본법·민법 2023.6.28 시행, 청소년 보호법, 병역법)",
+    "shareSummary": "[대한민국 나이 비교 | 기준일 {ref}]\n생년월일: {birth}\n• 만 나이 (법적): {manNai}\n• 연 나이 (주류·병역): {yeonNai}\n• 세는 나이 (전통): {koreanAge}\n• 띠: {zodiac}\n{url}",
+    "guideIntro": "이 도구는 대한민국의 **만 나이**, **연 나이**, **세는 나이**와 **띠(60갑자)**를 한 화면에서 즉시 비교합니다. 모든 계산은 기기 내에서만 실행되며 외부 서버로 전송되지 않습니다.",
+    "guideAgesTitle": "세 가지 나이 계산 기준",
+    "guideAgesBody": "**만 나이**는 출생일 기준 0세로 시작해 매년 생일에 1세씩 더합니다(2023년 6월 28일 시행 행정기본법·민법 기준, 윤년 2월 29일생은 평년 3월 1일 자정에 가산). **연 나이**는 현재 연도에서 출생연도를 뺀 값으로, **주류·담배 구매(청소년 보호법)**와 **병역판정검사(병역법)** 등 연도 단위 기준에 계속 사용됩니다. **세는 나이**는 태어날 때 1세, 매년 1월 1일에 1세씩 더하는 전통 방식입니다.",
+    "guideDisclaimerTitle": "안내 및 면책",
+    "guideDisclaimerBody": "본 결과는 기기 내 참고용 계산이며 **공식 법률·행정·세무·의료 자문을 대신하지 않습니다**. 실제 적용 시에는 대한민국 법령(행정기본법 제7조의2, 민법 제158조, 청소년 보호법 제2조, 병역법 제11조, 공직선거법 제15조) 및 관할 기관 안내를 확인하시기 바랍니다.",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+  },
+  "en": {
+    "name": "English",
+    "appTitle": "Korea Man-Nai & Age Slider",
+    "appSubtitle": "KR · South Korea Legal & Traditional Age",
+    "language": "Language",
+    "auto": "Automatic (Device)",
+    "help": "Help & Settings",
+    "close": "Close",
+    "manNaiLabel": "Man-Nai",
+    "manNaiSub": "Legal Full Age",
+    "yeonNaiLabel": "Yeon-Nai",
+    "yeonNaiSub": "Alcohol · Military",
+    "koreanAgeLabel": "Korean Age",
+    "koreanAgeSub": "Traditional",
+    "unitAge": "yrs",
+    "unitMonths": "mo",
+    "bdayPassed": "Birthday passed",
+    "bdayToday": "Birthday today",
+    "bdayBefore": "Before bday (D-{days})",
+    "bdayFuture": "Born after ref date",
+    "bdayNextZero": "Next bday D-{days}",
+    "zodiacLabel": "Korean Zodiac · 60-Year Cycle",
+    "zodiacTitle": "{animal} ({gapja})",
+    "zodiacLunarNote": "Jan–Feb births before Lunar New Year may follow the prior zodiac ({prevAnimal}).",
+    "milestonesHeading": "Korean Legal Thresholds (as of ref date)",
+    "mAlcohol": "Alcohol & Tobacco",
+    "mAlcoholRule": "Yeon-Nai 19 (Youth Protection Act)",
+    "mMilitary": "Military Physical Exam",
+    "mMilitaryRule": "Yeon-Nai 19 (Military Service Act)",
+    "mVoteDrive": "Voting & Driver's License",
+    "mVoteDriveRule": "Man-Nai 18+",
+    "mAdult": "Civil Act Majority",
+    "mAdultRule": "Man-Nai 19 (Civil Act Art. 4)",
+    "mEligibleNow": "Eligible",
+    "mEligibleFromYear": "From Jan 1, {year}",
+    "mEligibleFromDate": "From {date}",
+    "mYearsLeft": "{years} yrs left",
+    "yearControlLabel": "Birth Year Slider",
+    "yearMinus": "Decrease birth year by 1",
+    "yearPlus": "Increase birth year by 1",
+    "yearSliderAria": "Birth year slider",
+    "birthMonthLabel": "Birth Month",
+    "birthDayLabel": "Birth Day",
+    "monthUnit": "Mo {m}",
+    "dayUnit": "Day {d}",
+    "refDateLabel": "Ref Date",
+    "refToday": "Today",
+    "refTodayAria": "Reset reference date to today",
+    "shareBtn": "Share · Copy Summary",
+    "resetBtn": "Reset",
+    "undoBtn": "Undo",
+    "copiedToast": "Age comparison copied to clipboard.",
+    "copyFailedToast": "Could not copy automatically. Please select text manually.",
+    "resetToast": "Reset to sample birth date.",
+    "undoneToast": "Restored previous date.",
+    "errorRecovery": "An unexpected display error occurred. Please reset and try again.",
+    "disclaimerMain": "※ Local reference calculation only; not formal legal or administrative advice. (Sources: Framework Act on Administration & Civil Act [Jun 28, 2023], Youth Protection Act, Military Service Act)",
+    "shareSummary": "[Korea Age Comparison | Ref {ref}]\nBirth date: {birth}\n• Man-Nai (Legal): {manNai}\n• Yeon-Nai (Alcohol/Military): {yeonNai}\n• Korean Age (Traditional): {koreanAge}\n• Zodiac: {zodiac}\n{url}",
+    "guideIntro": "Compare South Korea's **Man-Nai** (legal full age), **Yeon-Nai** (calendar-year age), **traditional Korean age**, and **12-animal zodiac** in real time. All calculations run 100% locally in your browser with zero uploads.",
+    "guideAgesTitle": "How the Three Ages Work",
+    "guideAgesBody": "**Man-Nai** starts at 0 at birth and adds 1 on each birthday (Korea's standard legal age since June 28, 2023; Feb 29 births advance on Mar 1 in non-leap years). **Yeon-Nai** equals Reference Year minus Birth Year, still used by law for **alcohol/tobacco (Jan 1 of turning 19)** and **military conscription exams**. **Traditional Korean Age** starts at 1 at birth and adds 1 every Jan 1 (retired legally in 2023).",
+    "guideDisclaimerTitle": "Legal Scope & Disclaimer",
+    "guideDisclaimerBody": "Results are provided for **local reference only and do not constitute formal legal or tax advice**. Always verify official eligibility against South Korean statutes (Framework Act on Administration Art. 7-2, Civil Act Art. 158, Youth Protection Act Art. 2, Military Service Act Art. 11) and relevant agencies.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online."
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure calculation engine (exported for Node tests, safe in browser & offline.html)
+const MIN_YEAR = 1920;
+
+const ZODIAC_DATA = [
+  { key: 'rat', ko: '쥐', en: 'Rat', hanja: '子' },
+  { key: 'ox', ko: '소', en: 'Ox', hanja: '丑' },
+  { key: 'tiger', ko: '호랑이', en: 'Tiger', hanja: '寅' },
+  { key: 'rabbit', ko: '토끼', en: 'Rabbit', hanja: '卯' },
+  { key: 'dragon', ko: '용', en: 'Dragon', hanja: '辰' },
+  { key: 'snake', ko: '뱀', en: 'Snake', hanja: '巳' },
+  { key: 'horse', ko: '말', en: 'Horse', hanja: '午' },
+  { key: 'sheep', ko: '양', en: 'Sheep', hanja: '未' },
+  { key: 'monkey', ko: '원숭이', en: 'Monkey', hanja: '申' },
+  { key: 'rooster', ko: '닭', en: 'Rooster', hanja: '酉' },
+  { key: 'dog', ko: '개', en: 'Dog', hanja: '戌' },
+  { key: 'pig', ko: '돼지', en: 'Pig', hanja: '亥' }
+];
+
+const STEMS_KO = ['갑', '을', '병', '정', '무', '기', '경', '신', '임', '계'];
+const STEMS_EN = ['Gap', 'Eul', 'Byeong', 'Jeong', 'Mu', 'Gi', 'Gyeong', 'Sin', 'Im', 'Gye'];
+const BRANCHES_KO = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
+const BRANCHES_EN = ['ja', 'chuk', 'in', 'myo', 'jin', 'sa', 'o', 'mi', 'sin', 'yu', 'sul', 'hae'];
+
+function daysInMonth(year, month) {
+  if (month === 2) {
+    const leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    return leap ? 29 : 28;
+  }
+  return [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month] || 31;
+}
+
+function pad2(n) {
+  return String(n).padStart(2, '0');
+}
+
+function formatYmd(y, m, d) {
+  return `${y}-${pad2(m)}-${pad2(d)}`;
+}
+
+function parseYmd(str) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
+  if (!m) return null;
+  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+  if (month < 1 || month > 12) return null;
+  const maxD = daysInMonth(year, month);
+  if (day < 1 || day > maxD) return null;
+  return { year, month, day };
+}
+
+function toUtcDays(y, m, d) {
+  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function getZodiac(year) {
+  const bIdx = ((year - 4) % 12 + 12) % 12;
+  const sIdx = ((year - 4) % 10 + 10) % 10;
+  const prevIdx = (bIdx + 11) % 12;
+  const animal = ZODIAC_DATA[bIdx];
+  const prevAnimal = ZODIAC_DATA[prevIdx];
+  return {
+    ...animal,
+    prevKo: prevAnimal.ko,
+    prevEn: prevAnimal.en,
+    gapjaKo: STEMS_KO[sIdx] + BRANCHES_KO[bIdx],
+    gapjaEn: STEMS_EN[sIdx] + BRANCHES_EN[bIdx]
+  };
+}
+
+function birthdayDateInYear(birthMonth, birthDay, targetYear) {
+  // Under Korean Civil Act Art. 158 & 160, Feb 29 births turn a year older at 00:00 on Mar 1 in non-leap years.
+  if (birthMonth === 2 && birthDay === 29 && daysInMonth(targetYear, 2) < 29) {
+    return { year: targetYear, month: 3, day: 1 };
+  }
+  return { year: targetYear, month: birthMonth, day: Math.min(birthDay, daysInMonth(targetYear, birthMonth)) };
+}
+
+function computeKoreanAges(birth, ref) {
+  const by = birth.year, bm = birth.month, bd = birth.day;
+  const ry = ref.year, rm = ref.month, rd = ref.day;
+
+  const birthDays = toUtcDays(by, bm, bd);
+  const refDays = toUtcDays(ry, rm, rd);
+  const isFuture = birthDays > refDays;
+
+  const yeonNai = ry - by;
+  const koreanAge = yeonNai + 1;
+
+  // Man-Nai
+  const bdayThisYear = birthdayDateInYear(bm, bd, ry);
+  const bdayThisYearDays = toUtcDays(bdayThisYear.year, bdayThisYear.month, bdayThisYear.day);
+  const birthdayPassed = refDays >= bdayThisYearDays;
+  const isBirthdayToday = !isFuture && rm === bdayThisYear.month && rd === bdayThisYear.day;
+
+  let manNai = isFuture ? 0 : (birthdayPassed ? yeonNai : yeonNai - 1);
+  if (manNai < 0) manNai = 0;
+
+  // Infant months (< 1 year old)
+  let months = 0;
+  if (!isFuture && manNai === 0) {
+    months = (ry - by) * 12 + (rm - bm);
+    if (rd < bd) months -= 1;
+    if (months < 0) months = 0;
+  }
+
+  // Days until next birthday
+  let daysToNextBday = 0;
+  if (!isFuture && !isBirthdayToday) {
+    const nextBday = birthdayPassed ? birthdayDateInYear(bm, bd, ry + 1) : bdayThisYear;
+    daysToNextBday = toUtcDays(nextBday.year, nextBday.month, nextBday.day) - refDays;
+  }
+
+  // Legal milestones
+  const alcoholYear = by + 19;
+  const alcoholEligible = yeonNai >= 19;
+
+  const militaryYear = by + 19;
+  const militaryEligible = yeonNai >= 19;
+
+  const voteDate = birthdayDateInYear(bm, bd, by + 18);
+  const voteEligible = !isFuture && manNai >= 18;
+
+  const adultDate = birthdayDateInYear(bm, bd, by + 19);
+  const adultEligible = !isFuture && manNai >= 19;
+
+  return {
+    isFuture,
+    manNai,
+    yeonNai,
+    koreanAge,
+    months,
+    birthdayPassed,
+    isBirthdayToday,
+    daysToNextBday,
+    zodiac: getZodiac(by),
+    milestones: {
+      alcohol: { eligible: alcoholEligible, year: alcoholYear },
+      military: { eligible: militaryEligible, year: militaryYear },
+      vote: { eligible: voteEligible, date: formatYmd(voteDate.year, voteDate.month, voteDate.day) },
+      adult: { eligible: adultEligible, date: formatYmd(adultDate.year, adultDate.month, adultDate.day) }
+    }
+  };
+}
+
+if (typeof document !== 'undefined') {
+  const el = id => document.getElementById(id);
+  const storageLangKey = 'kr-age-man.language';
+  const storageStateKey = 'kr-age-man.state';
+  const SCHEMA_VERSION = 1;
+
+  const now = new Date();
+  const today = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
+  const MAX_YEAR = Math.max(2026, today.year);
+
+  function getSampleBirth() {
+    // Pick a date in (today.year - 19) whose birthday is still upcoming when possible
+    // so Man-Nai (18), Yeon-Nai (19), and Korean Age (20) visibly differ at first glance.
+    const y = today.year - 19;
+    if (today.month === 12 && today.day === 31) return { year: y, month: 12, day: 31 };
+    const next = new Date(today.year, today.month - 1, today.day + 4);
+    if (next.getFullYear() === today.year) {
+      return { year: y, month: next.getMonth() + 1, day: next.getDate() };
+    }
+    return { year: y, month: 12, day: 31 };
+  }
+
+  const DEFAULT_BIRTH = getSampleBirth();
+  let state = { birth: { ...DEFAULT_BIRTH }, ref: { ...today } };
+  let previousSnapshot = null;
+  let dirty = false;
+
+  // Safe browser storage helpers
+  function safeGet(key) {
+    try { return localStorage.getItem(key); } catch { return null; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem(key, val); } catch {}
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+
+  // Global error escape hatch
+  window.addEventListener('error', () => {
+    const lang = document.documentElement.lang || 'en';
+    const t = messages[lang] || messages.en;
+    showToast(t.errorRecovery, 5000);
+  });
+  window.addEventListener('unhandledrejection', () => {
+    const lang = document.documentElement.lang || 'en';
+    const t = messages[lang] || messages.en;
+    showToast(t.errorRecovery, 5000);
+  });
+
+  const language = el('language');
+  const dialog = document.querySelector('dialog');
+  const toast = el('toast');
+  const toastMsg = el('toastMsg');
+  const undoBtn = el('undoBtn');
+  let toastTimer = 0;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (!toast) return;
+    toast.classList.remove('show');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }
+
+  function showToast(message, durationMs = 1800, withUndo = false) {
+    if (!toast || !toastMsg) return;
+    clearTimeout(toastTimer);
+    toastMsg.textContent = String(message ?? '');
+    if (undoBtn) undoBtn.hidden = !withUndo;
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(hideToast, durationMs);
+  }
+
+  function renderRichText(target, rawText) {
+    if (!target) return;
+    target.replaceChildren();
+    const parts = String(rawText || '').split(/(\*\*[^*]+\*\*)/g);
+    for (const part of parts) {
+      if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+        const strong = document.createElement('strong');
+        strong.textContent = part.slice(2, -2);
+        target.append(strong);
+      } else if (part) {
+        target.append(document.createTextNode(part));
+      }
+    }
+  }
+
+  function renderZodiacSeal(zodiac) {
+    const host = el('zodiacSeal');
+    if (!host) return;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 42 42');
+    const ring = document.createElementNS(svgNS, 'circle');
+    ring.setAttribute('cx', '21');
+    ring.setAttribute('cy', '21');
+    ring.setAttribute('r', '19');
+    ring.setAttribute('fill', 'none');
+    ring.setAttribute('stroke', 'currentColor');
+    ring.setAttribute('stroke-width', '1.6');
+    const inner = document.createElementNS(svgNS, 'circle');
+    inner.setAttribute('cx', '21');
+    inner.setAttribute('cy', '21');
+    inner.setAttribute('r', '15.5');
+    inner.setAttribute('fill', 'none');
+    inner.setAttribute('stroke', 'currentColor');
+    inner.setAttribute('stroke-width', '0.75');
+    inner.setAttribute('opacity', '0.45');
+    const txt = document.createElementNS(svgNS, 'text');
+    txt.setAttribute('x', '21');
+    txt.setAttribute('y', '26.5');
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('font-size', '16');
+    txt.setAttribute('font-weight', '700');
+    txt.setAttribute('fill', 'currentColor');
+    txt.textContent = zodiac.hanja;
+    svg.append(ring, inner, txt);
+    host.replaceChildren(svg);
+  }
+
+  function formatTemplate(str, vars) {
+    return String(str).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+  }
+
+  function currentLang() {
+    return document.documentElement.lang === 'ko' ? 'ko' : 'en';
+  }
+
+  function populateMonthOptions(lang) {
+    const sel = el('birthMonth');
+    const t = messages[lang];
+    const current = state.birth.month;
+    sel.replaceChildren();
+    for (let m = 1; m <= 12; m++) {
+      sel.add(new Option(formatTemplate(t.monthUnit, { m }), String(m)));
+    }
+    sel.value = String(current);
+  }
+
+  function populateDayOptions(lang) {
+    const sel = el('birthDay');
+    const t = messages[lang];
+    const maxD = daysInMonth(state.birth.year, state.birth.month);
+    if (state.birth.day > maxD) state.birth.day = maxD;
+    sel.replaceChildren();
+    for (let d = 1; d <= maxD; d++) {
+      sel.add(new Option(formatTemplate(t.dayUnit, { d }), String(d)));
+    }
+    sel.value = String(state.birth.day);
+  }
+
+  function isSameDate(a, b) {
+    return a.year === b.year && a.month === b.month && a.day === b.day;
+  }
+
+  function render() {
+    const lang = currentLang();
+    const t = messages[lang];
+    const res = computeKoreanAges(state.birth, state.ref);
+
+    // Three ages
+    if (!res.isFuture && res.manNai === 0 && res.months > 0) {
+      el('manNaiVal').textContent = String(res.months);
+      el('manNaiUnit').textContent = t.unitMonths;
+    } else {
+      el('manNaiVal').textContent = String(res.manNai);
+      el('manNaiUnit').textContent = t.unitAge;
+    }
+    el('yeonNaiVal').textContent = String(res.yeonNai);
+    el('koreanAgeVal').textContent = String(res.koreanAge);
+
+    // Birthday status pill
+    let bdayText;
+    if (res.isFuture) bdayText = t.bdayFuture;
+    else if (res.isBirthdayToday) bdayText = t.bdayToday;
+    else if (res.birthdayPassed) bdayText = t.bdayPassed;
+    else bdayText = formatTemplate(t.bdayBefore, { days: res.daysToNextBday });
+    el('bdayStatus').textContent = bdayText;
+
+    // Zodiac
+    renderZodiacSeal(res.zodiac);
+    el('zodiacTitle').textContent = lang === 'ko'
+      ? formatTemplate(t.zodiacTitle, { gapja: res.zodiac.gapjaKo, animal: res.zodiac.ko })
+      : formatTemplate(t.zodiacTitle, { gapja: res.zodiac.gapjaEn, animal: res.zodiac.en });
+    const noteEl = el('zodiacNote');
+    if (state.birth.month <= 2) {
+      noteEl.hidden = false;
+      noteEl.textContent = formatTemplate(t.zodiacLunarNote, {
+        prevAnimal: lang === 'ko' ? res.zodiac.prevKo : res.zodiac.prevEn
+      });
+    } else {
+      noteEl.hidden = true;
+    }
+
+    // Legal milestones
+    const ms = res.milestones;
+    const setMs = (id, eligible, text) => {
+      const node = el(id);
+      node.textContent = text;
+      node.classList.toggle('is-eligible', eligible);
+    };
+    setMs('msAlcoholStatus', ms.alcohol.eligible,
+      ms.alcohol.eligible ? t.mEligibleNow : formatTemplate(t.mEligibleFromYear, { year: ms.alcohol.year }));
+    setMs('msMilitaryStatus', ms.military.eligible,
+      ms.military.eligible ? t.mEligibleNow : formatTemplate(t.mEligibleFromYear, { year: ms.military.year }));
+    setMs('msVoteStatus', ms.vote.eligible,
+      ms.vote.eligible ? t.mEligibleNow : formatTemplate(t.mEligibleFromDate, { date: ms.vote.date }));
+    setMs('msAdultStatus', ms.adult.eligible,
+      ms.adult.eligible ? t.mEligibleNow : formatTemplate(t.mEligibleFromDate, { date: ms.adult.date }));
+
+    // Controls sync
+    el('yearSlider').max = String(MAX_YEAR);
+    el('maxYearTick').textContent = String(MAX_YEAR);
+    el('yearSlider').value = String(state.birth.year);
+    el('yearDisplay').textContent = String(state.birth.year);
+    el('yearUnit').textContent = lang === 'ko' ? '년생' : '';
+    el('yearMinus').disabled = state.birth.year <= MIN_YEAR;
+    el('yearPlus').disabled = state.birth.year >= MAX_YEAR;
+    el('birthMonth').value = String(state.birth.month);
+    el('birthDay').value = String(state.birth.day);
+    el('refDate').value = formatYmd(state.ref.year, state.ref.month, state.ref.day);
+    el('refToday').disabled = isSameDate(state.ref, today);
+  }
+
+  function saveState() {
+    safeSet(storageStateKey, JSON.stringify({
+      schemaVersion: SCHEMA_VERSION,
+      birth: formatYmd(state.birth.year, state.birth.month, state.birth.day),
+      ref: formatYmd(state.ref.year, state.ref.month, state.ref.day)
+    }));
+  }
+
+  function loadInitialState() {
+    // URL hash parameters (#birth=YYYY-MM-DD&ref=YYYY-MM-DD) apply for this view without overwriting stored state.
+    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
+    const hashBirth = parseYmd(hashParams.get('birth'));
+    const hashTarget = parseYmd(hashParams.get('ref'));
+    if (hashBirth && hashBirth.year >= MIN_YEAR && hashBirth.year <= MAX_YEAR) {
+      state.birth = hashBirth;
+      if (hashTarget && hashTarget.year >= MIN_YEAR && hashTarget.year <= 2100) state.ref = hashTarget;
+      return;
+    }
+    const raw = safeGet(storageStateKey);
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const b = parseYmd(parsed.birth);
+        const r = parseYmd(parsed.ref);
+        if (b && b.year >= MIN_YEAR && b.year <= MAX_YEAR) state.birth = b;
+        if (r && r.year >= MIN_YEAR && r.year <= 2100) state.ref = r;
+      }
+    } catch {
+      // Corrupt JSON falls back safely to defaults.
+    }
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  choice ||= matchLanguage(safeGet(storageLangKey));
+  el('version').textContent = RELEASE;
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+  function translate() {
+    const code = choice || detectLanguage(navigator.languages, navigator.language);
+    const t = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = 'ltr';
+    document.title = t.appTitle;
+    language.options[0].textContent = t.auto;
+    language.value = choice || 'auto';
+    for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+    el('yearMinus').setAttribute('aria-label', t.yearMinus);
+    el('yearPlus').setAttribute('aria-label', t.yearPlus);
+    el('yearSlider').setAttribute('aria-label', t.yearSliderAria);
+    el('refToday').setAttribute('aria-label', t.refTodayAria);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    renderRichText(el('guideIntro'), t.guideIntro);
+    renderRichText(el('guideAgesBody'), t.guideAgesBody);
+    renderRichText(el('guideDisclaimerBody'), t.guideDisclaimerBody);
+
+    const fb = el('feedback');
+    if (fb) {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'kr-age-man', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+    populateMonthOptions(code);
+    populateDayOptions(code);
+    render();
+  }
+
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    if (choice) safeSet(storageLangKey, choice);
+    else safeRemove(storageLangKey);
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => dialog.showModal();
+
+  // Birth date & slider listeners
+  function updateBirthYear(newYear) {
+    const clamped = Math.max(MIN_YEAR, Math.min(MAX_YEAR, Number(newYear) || DEFAULT_BIRTH.year));
+    if (clamped === state.birth.year) return;
+    state.birth.year = clamped;
+    dirty = true;
+    populateDayOptions(currentLang());
+    saveState();
+    render();
+  }
+
+  el('yearSlider').addEventListener('input', e => updateBirthYear(e.target.value));
+  el('yearMinus').onclick = () => updateBirthYear(state.birth.year - 1);
+  el('yearPlus').onclick = () => updateBirthYear(state.birth.year + 1);
+
+  el('birthMonth').onchange = e => {
+    state.birth.month = Math.max(1, Math.min(12, Number(e.target.value) || 1));
+    dirty = true;
+    populateDayOptions(currentLang());
+    saveState();
+    render();
+  };
+  el('birthDay').onchange = e => {
+    const maxD = daysInMonth(state.birth.year, state.birth.month);
+    state.birth.day = Math.max(1, Math.min(maxD, Number(e.target.value) || 1));
+    dirty = true;
+    saveState();
+    render();
+  };
+  el('refDate').onchange = e => {
+    const parsed = parseYmd(e.target.value);
+    if (!parsed || parsed.year < MIN_YEAR || parsed.year > 2100) {
+      e.target.value = formatYmd(state.ref.year, state.ref.month, state.ref.day);
+      return;
+    }
+    state.ref = parsed;
+    dirty = true;
+    saveState();
+    render();
+  };
+  el('refToday').onclick = () => {
+    state.ref = { ...today };
+    saveState();
+    render();
+  };
+
+  // Share / Copy Summary (R053 + R102)
+  el('shareBtn').onclick = async () => {
+    const lang = currentLang();
+    const t = messages[lang];
+    const res = computeKoreanAges(state.birth, state.ref);
+    const birthStr = formatYmd(state.birth.year, state.birth.month, state.birth.day);
+    const refStr = formatYmd(state.ref.year, state.ref.month, state.ref.day);
+    const manStr = (!res.isFuture && res.manNai === 0 && res.months > 0)
+      ? `${res.months}${t.unitMonths}` : `${res.manNai}${t.unitAge}`;
+    const zodiacStr = lang === 'ko'
+      ? formatTemplate(t.zodiacTitle, { gapja: res.zodiac.gapjaKo, animal: res.zodiac.ko })
+      : formatTemplate(t.zodiacTitle, { gapja: res.zodiac.gapjaEn, animal: res.zodiac.en });
+    const baseUrl = location.protocol === 'file:'
+      ? 'https://peterkuo.github.io/kr-age-man/'
+      : location.origin + location.pathname;
+    const shareUrl = `${baseUrl}#birth=${birthStr}&ref=${refStr}`;
+    const summary = formatTemplate(t.shareSummary, {
+      ref: refStr,
+      birth: birthStr,
+      manNai: manStr,
+      yeonNai: `${res.yeonNai}${t.unitAge}`,
+      koreanAge: `${res.koreanAge}${t.unitAge}`,
+      zodiac: zodiacStr,
+      url: shareUrl
+    });
+
+    if (navigator.share && location.protocol !== 'file:') {
+      try {
+        await navigator.share({ title: t.appTitle, text: summary, url: shareUrl });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.copiedToast);
+        return;
+      }
+    } catch {}
+    showToast(t.copyFailedToast, 2400);
+  };
+
+  // Reset with Undo (R099)
+  el('resetBtn').onclick = () => {
+    const t = messages[currentLang()];
+    previousSnapshot = { birth: { ...state.birth }, ref: { ...state.ref } };
+    state = { birth: { ...DEFAULT_BIRTH }, ref: { ...today } };
+    dirty = false;
+    safeRemove(storageStateKey);
+    populateDayOptions(currentLang());
+    render();
+    showToast(t.resetToast, 4200, true);
+  };
+
+  el('undoBtn').onclick = () => {
+    if (!previousSnapshot) return;
+    const t = messages[currentLang()];
+    state = { birth: { ...previousSnapshot.birth }, ref: { ...previousSnapshot.ref } };
+    previousSnapshot = null;
+    dirty = true;
+    saveState();
+    populateDayOptions(currentLang());
+    render();
+    showToast(t.undoneToast, 1800, false);
+  };
+
+  // '?' keyboard shortcut (outside inputs/dialogs)
+  document.addEventListener('keydown', e => {
+    if (e.key === '?' && !dialog.open && !['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+      dialog.showModal();
+    }
+  });
+
+  window.hasUnsavedWork = () => dirty;
+
+  loadInitialState();
+  translate();
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { computeKoreanAges, getZodiac, daysInMonth, parseYmd, formatYmd, birthdayDateInYear };
+}
+</script>
+</body>
+</html>
