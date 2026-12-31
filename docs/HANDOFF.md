@@ -52,3 +52,20 @@
 - **公關佇列**：已透過 `publish-app.mjs kr-age-man --sync --queue` 投遞至 `webApps` 待合批收錄。
 
 - 2026-12-27 (v002): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## v003 Wave 3 KR-AGE-MAN-P2-002、KR-AGE-MAN-P2-001、KR-AGE-MAN-P3-001
+
+橫屏並列三欄和年份調整，出生前各欄及分享一致提示，說明補目錄。 Chrome 本機模擬，未驗實機或獨立複驗。 證據見 _codex-review/lifecycle-20261229/phase6/wave3/T2/kr-age-man.json。未提交或發布。
+
+## v003 R274 R0 雙核＋`calculator-kit` 純 L1 同位取代完成（2027-01-01）
+
+- **R274 R0 獨立雙核**：已建立並通過獨立第二方覆核之 [LAW-SPEC.md](LAW-SPEC.md)（`R0-VERIFIED`，涵蓋行政基本法 §7-2 第 19148 號、民法 §4/§158/§159/§160 第 10429/19098/471 號、青少年保護法 §2(1) 第 6479 號 `2001-08-25` 施行及第 21537 號維持、兵役法 §11、公職選舉法 §15 第 16864 號 `2020-01-14` 施行、法制處 24-0944 與 5 筆獨立手算算例）。通過 `node tools/check-law-spec.mjs kr-age-man --require-r0-verified`。
+- **純 L1 同位取代（Zero Custom Modules）**：保留並整合既有未提交 Wave 3 / Phase 9 變更（`data-region="KR"`、`#moreApps`、`isFuture` `'—'` 遮罩、橫屏雙欄排版與 `copyWithFallback` 補全）；產出 `tools/calculator-kit/descriptor.json`（267 個 L1 DAG 節點、`templates: ["C","D","E"]`）、`tools/oracles/index.json`（12 筆獨立案例＋R230 探針）、單庫自足 `calc-kit.js` / `calc-descriptor.js` / `calculator-kit.lock.json` / `tools/batch-profile.json` / `tools/batch-probes.mjs`（`sw.js` 已納入預快取，`offline.html` 已由 `prepare-preview.mjs` 重建）。
+- **儲存遷移與深連結**：沿用 `kr-age-man.state` v1 鍵並以 `createRevisionSafeStorage` 無損遷移至 `kr-age-man.state.v2` 搭配雙向鏡像回退；`Reset` 改經 `stateStorage.save` 維持 CAS 版本同步供 `Undo`；URL 支援 `#birth=...&ref=...` 與 `#v=1&birthDate=...&refDate=...`（經 `parseStrictScenarioHash` 嚴格驗格式）並補齊 `hashchange` 監聽。
+- **橫屏排版修復**：修復 `844×390` 橫屏 `.date-row` 中 `Ref Date` 欄位裁切，將操作列與免責聲明移至右欄。
+- **全套驗收紀錄（2027-01-01）**：
+  - 三方對拍（舊引擎 × `calculator-kit` × 獨立 Oracle + `computeCompletedTenure`）：**2,200 / 2,200 PASS**（12/12 Oracle、13,200 不變量、7/7 非法輸入撤回、5/5 領域突變攔截）；遷移後 `legacy-app.js` vs `app.js`：**1,500 / 1,500 PASS**。
+  - `node --test tools/verify.mjs`：**23/23 PASS**。
+  - `node tools/verify-calc-app.mjs kr-age-man --require-law-spec --smoke`：**ok: true**（12 Oracles、9 R230 checks、`stability-lint --strict` **0 error / 0 warn**、`stability-smoke` **8/8 gates**）。
+  - Chrome CDP 雙端截圖自評（評審團 2.1）：**95 / 100（0 P0/P1）**；桌機 `1280×800` `shRatio=1.00`、手機 `390×844` `shRatio=1.08`、`overflowX=false`、`smallBtns=0`、`errors=[]`、真機 `localStorage` v1→v2 遷移＋Reset＋Undo、`file:///.../offline.html` 全數通過。
+- **已回報待共用庫評估事項（未改動 `webapp-kit`）**：① `engine.mjs` `$in.<date>` 尚未支援 `.year/.month/.day` 子屬性解構；② `calendar.mjs` `addMonthsClampedDate` 對 `2026-01-31` + 1 個月於非閏年 `2026-02-28` 傳回 `fullMonths=1`（與韓國民法 §160(3) 24:00 屆滿 `0` 月差異）；③ `batch-regression.mjs` `comparison` 預設 `Math.min` 僅涵蓋 `minCost`；④ `stability-lint.mjs` 靜態解析 `LAW_META` 物件字面量（目前已在 `app.js` 鏡像宣告並於 `verify.mjs` 斷言與 `CalculatorDescriptor.LAW_META` 全等）。

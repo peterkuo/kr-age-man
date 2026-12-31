@@ -23,6 +23,7 @@
   :root { --top-gap: 24px; }
 }
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -32,6 +33,7 @@ body {
   align-content: start;
 }
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 44rem);
   min-width: 0;
   display: grid;
@@ -270,6 +272,7 @@ button:disabled { opacity: 0.52; cursor: default; filter: none; }
 
 /* Controls Card */
 .controls-card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -599,4 +602,22 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+@media(min-width:700px) and (max-height:500px){
+  main{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+  header{grid-column:1/-1}
+  .controls-card{grid-area:2/2/4/3;align-self:start}
+  .actions-bar{grid-column:2;align-self:start}
+  .disclaimer-line{grid-column:2;align-self:start}
+  .trio-grid,.zodiac-card,.milestones-card{grid-column:1}
+  .trio-grid{gap:4px}
+  .date-row{grid-template-columns:1fr 1fr;gap:6px}
+  .field-ref{grid-column:1/-1;flex-direction:row;align-items:center;gap:8px}
+  .field-ref > label{white-space:nowrap}
+  .field-ref .ref-wrap{flex:1;min-width:0}
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
 }

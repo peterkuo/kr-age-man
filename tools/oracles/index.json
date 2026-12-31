@@ -1,0 +1,827 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "kr-age-man",
+  "cases": [
+    {
+      "id": "KR-AGE-CASE1-19YR-DIVERGENCE",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-07-06",
+      "sourceRefs": [
+        "LAW-SPEC#Case1",
+        "Administrative-Basic-Act-Art-7-2",
+        "Civil-Act-Art-4-158",
+        "Youth-Protection-Act-Art-2-1",
+        "Military-Service-Act-Art-11",
+        "Election-Act-Art-15"
+      ],
+      "input": {
+        "birthDate": "2007-07-10",
+        "refDate": "2026-07-06",
+        "birthYear": "2007",
+        "birthMonth": "7",
+        "birthDay": "10",
+        "refYear": "2026",
+        "refMonth": "7",
+        "refDay": "6"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "18",
+        "yeonNai": "19",
+        "koreanAge": "20",
+        "birthdayPassed": false,
+        "isBirthdayToday": false,
+        "daysToNextBday": "4",
+        "alcoholEligible": true,
+        "alcoholYear": "2026",
+        "militaryEligible": true,
+        "militaryYear": "2026",
+        "voteEligible": true,
+        "voteYear": "2025",
+        "voteMonth": "7",
+        "voteDay": "10",
+        "adultEligible": false,
+        "adultYear": "2026",
+        "adultMonth": "7",
+        "adultDay": "10",
+        "zodiacStemIdx": "3",
+        "zodiacBranchIdx": "11"
+      },
+      "derivation": [
+        "2026 - 2007 = 19; ref 2026-07-06 < birthday 2026-07-10 (4 days remaining)",
+        "Man-Nai = 18, Yeon-Nai = 19, Korean Age = 20; Civil Majority false, Youth Exclusion true, Military cohort true, Voting true",
+        "(2007 - 4) mod 10 = 3 (정/丁), (2007 - 4) mod 12 = 11 (해/亥, 돼지)"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE2A-LEAP2004-NONLEAP-FEB28",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2023-06-28",
+      "sourceRefs": [
+        "LAW-SPEC#Case2",
+        "Civil-Act-Art-158-159-160-3"
+      ],
+      "input": {
+        "birthDate": "2004-02-29",
+        "refDate": "2023-02-28",
+        "birthYear": "2004",
+        "birthMonth": "2",
+        "birthDay": "29",
+        "refYear": "2023",
+        "refMonth": "2",
+        "refDay": "28"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "18",
+        "yeonNai": "19",
+        "koreanAge": "20",
+        "birthdayPassed": false,
+        "isBirthdayToday": false,
+        "daysToNextBday": "1",
+        "adultEligible": false,
+        "adultYear": "2023",
+        "adultMonth": "3",
+        "adultDay": "1"
+      },
+      "derivation": [
+        "2023 is non-leap; under Civil Act §§158, 159, 160(3), 19-year period ends 2023-02-28 24:00 (= 2023-03-01 00:00)",
+        "During daytime on 2023-02-28, Man-Nai remains 18 (1 day until Mar 1)"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE2B-LEAP2004-NONLEAP-MAR01",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2023-06-28",
+      "sourceRefs": [
+        "LAW-SPEC#Case2",
+        "Civil-Act-Art-158-159-160-3"
+      ],
+      "input": {
+        "birthDate": "2004-02-29",
+        "refDate": "2023-03-01",
+        "birthYear": "2004",
+        "birthMonth": "2",
+        "birthDay": "29",
+        "refYear": "2023",
+        "refMonth": "3",
+        "refDay": "1"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "19",
+        "yeonNai": "19",
+        "koreanAge": "20",
+        "birthdayPassed": true,
+        "isBirthdayToday": true,
+        "daysToNextBday": "0",
+        "adultEligible": true,
+        "adultYear": "2023",
+        "adultMonth": "3",
+        "adultDay": "1"
+      },
+      "derivation": [
+        "At 2023-03-01 00:00, 19-year period for 2004-02-29 birth has expired -> Man-Nai = 19, Civil Majority = true"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE3A-LEAP2000-LEAP-FEB28",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2023-06-28",
+      "sourceRefs": [
+        "LAW-SPEC#Case3",
+        "Civil-Act-Art-158-160-2"
+      ],
+      "input": {
+        "birthDate": "2000-02-29",
+        "refDate": "2020-02-28",
+        "birthYear": "2000",
+        "birthMonth": "2",
+        "birthDay": "29",
+        "refYear": "2020",
+        "refMonth": "2",
+        "refDay": "28"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "19",
+        "yeonNai": "20",
+        "koreanAge": "21",
+        "birthdayPassed": false,
+        "isBirthdayToday": false,
+        "daysToNextBday": "1",
+        "zodiacStemIdx": "6",
+        "zodiacBranchIdx": "4"
+      },
+      "derivation": [
+        "Both 2000 (div by 400) and 2020 (div by 4) are leap years; 2020-02-29 exists",
+        "On 2020-02-28, Man-Nai = 19 (1 day before Feb 29); (2000-4) mod 10 = 6 (경/庚), mod 12 = 4 (진/辰, 용)"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE3B-LEAP2000-LEAP-FEB29",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2023-06-28",
+      "sourceRefs": [
+        "LAW-SPEC#Case3",
+        "Civil-Act-Art-158-160-2"
+      ],
+      "input": {
+        "birthDate": "2000-02-29",
+        "refDate": "2020-02-29",
+        "birthYear": "2000",
+        "birthMonth": "2",
+        "birthDay": "29",
+        "refYear": "2020",
+        "refMonth": "2",
+        "refDay": "29"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "20",
+        "yeonNai": "20",
+        "koreanAge": "21",
+        "birthdayPassed": true,
+        "isBirthdayToday": true,
+        "daysToNextBday": "0",
+        "zodiacStemIdx": "6",
+        "zodiacBranchIdx": "4"
+      },
+      "derivation": [
+        "On actual leap-day birthday 2020-02-29, Man-Nai turns 20 (isBirthdayToday = true)"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE4A-INFANT-5M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-07-14",
+      "sourceRefs": [
+        "LAW-SPEC#Case4",
+        "Administrative-Basic-Act-Art-7-2-proviso",
+        "Civil-Act-Art-158-proviso"
+      ],
+      "input": {
+        "birthDate": "2026-01-15",
+        "refDate": "2026-07-14",
+        "birthYear": "2026",
+        "birthMonth": "1",
+        "birthDay": "15",
+        "refYear": "2026",
+        "refMonth": "7",
+        "refDay": "14"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "0",
+        "months": "5",
+        "yeonNai": "0",
+        "koreanAge": "1"
+      },
+      "derivation": [
+        "6th month completes 2026-07-14 24:00 (= 2026-07-15 00:00) -> 5 completed months"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE4B-INFANT-6M",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-07-15",
+      "sourceRefs": [
+        "LAW-SPEC#Case4",
+        "Administrative-Basic-Act-Art-7-2-proviso",
+        "Civil-Act-Art-158-proviso"
+      ],
+      "input": {
+        "birthDate": "2026-01-15",
+        "refDate": "2026-07-15",
+        "birthYear": "2026",
+        "birthMonth": "1",
+        "birthDay": "15",
+        "refYear": "2026",
+        "refMonth": "7",
+        "refDay": "15"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "0",
+        "months": "6",
+        "yeonNai": "0",
+        "koreanAge": "1"
+      },
+      "derivation": [
+        "6th month reached at 2026-07-15 00:00 -> 6 completed months"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE4C-INFANT-JAN31-FEB28",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-02-28",
+      "sourceRefs": [
+        "LAW-SPEC#3.2",
+        "Civil-Act-Art-158-159-160-3"
+      ],
+      "input": {
+        "birthDate": "2026-01-31",
+        "refDate": "2026-02-28",
+        "birthYear": "2026",
+        "birthMonth": "1",
+        "birthDay": "31",
+        "refYear": "2026",
+        "refMonth": "2",
+        "refDay": "28"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "0",
+        "months": "0",
+        "yeonNai": "0",
+        "koreanAge": "1"
+      },
+      "derivation": [
+        "2026 is non-leap; 1-month period from 2026-01-31 expires 2026-02-28 24:00 (= 2026-03-01 00:00) -> 0 completed months on 2026-02-28 daytime"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE4D-INFANT-JAN31-MAR01",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-03-01",
+      "sourceRefs": [
+        "LAW-SPEC#3.2",
+        "Civil-Act-Art-158-159-160-3"
+      ],
+      "input": {
+        "birthDate": "2026-01-31",
+        "refDate": "2026-03-01",
+        "birthYear": "2026",
+        "birthMonth": "1",
+        "birthDay": "31",
+        "refYear": "2026",
+        "refMonth": "3",
+        "refDay": "1"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "0",
+        "months": "1",
+        "yeonNai": "0",
+        "koreanAge": "1"
+      },
+      "derivation": [
+        "At 2026-03-01 00:00, 1-month period from 2026-01-31 has expired -> 1 completed month"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE5A-DEC31-JAN01",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case5",
+        "Youth-Protection-Act-Art-2-1",
+        "Military-Service-Act-Art-11",
+        "Election-Act-Art-15"
+      ],
+      "input": {
+        "birthDate": "2007-12-31",
+        "refDate": "2026-01-01",
+        "birthYear": "2007",
+        "birthMonth": "12",
+        "birthDay": "31",
+        "refYear": "2026",
+        "refMonth": "1",
+        "refDay": "1"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "18",
+        "yeonNai": "19",
+        "koreanAge": "20",
+        "alcoholEligible": true,
+        "militaryEligible": true,
+        "voteEligible": true,
+        "adultEligible": false
+      },
+      "derivation": [
+        "Born 2007-12-31 evaluated 2026-01-01: Yeon-Nai=19 (eligible alcohol/military), Man-Nai=18 (voting true, civil majority false)"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE5B-JAN01-JAN01",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-01-01",
+      "sourceRefs": [
+        "LAW-SPEC#Case5",
+        "Youth-Protection-Act-Art-2-1",
+        "Election-Act-Art-15"
+      ],
+      "input": {
+        "birthDate": "2008-01-01",
+        "refDate": "2026-01-01",
+        "birthYear": "2008",
+        "birthMonth": "1",
+        "birthDay": "1",
+        "refYear": "2026",
+        "refMonth": "1",
+        "refDay": "1"
+      },
+      "expected": {
+        "isFuture": false,
+        "manNai": "18",
+        "yeonNai": "18",
+        "koreanAge": "19",
+        "isBirthdayToday": true,
+        "daysToNextBday": "0",
+        "alcoholEligible": false,
+        "militaryEligible": false,
+        "voteEligible": true,
+        "adultEligible": false
+      },
+      "derivation": [
+        "Born 2008-01-01 evaluated 2026-01-01: birthday today -> Man-Nai=18, Yeon-Nai=18, Korean Age=19; alcohol/military false, voting true"
+      ]
+    },
+    {
+      "id": "KR-AGE-CASE5C-PREBIRTH",
+      "kind": "edge",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "kr-age-unified-2023",
+      "evaluationDate": "2026-07-06",
+      "sourceRefs": [
+        "LAW-SPEC#Case5",
+        "LAW-SPEC#3.3"
+      ],
+      "input": {
+        "birthDate": "2027-05-01",
+        "refDate": "2026-07-06",
+        "birthYear": "2027",
+        "birthMonth": "5",
+        "birthDay": "1",
+        "refYear": "2026",
+        "refMonth": "7",
+        "refDay": "6"
+      },
+      "expected": {
+        "isFuture": true,
+        "manNai": "0",
+        "months": "0",
+        "alcoholEligible": false,
+        "militaryEligible": false,
+        "voteEligible": false,
+        "adultEligible": false
+      },
+      "derivation": [
+        "Reference date 2026-07-06 precedes birth date 2027-05-01 -> isFuture=true (UI retracts all 3 age cards to — and blocks eligibility)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "KR-AGE-INT-YEAR-001: Gregorian integer year inputs reject fractions, negatives, and grouping separators",
+      "digits": 0,
+      "decimal": ".",
+      "allowGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "2100",
+      "grouped": [
+        "2,000",
+        null
+      ],
+      "extra": [
+        [
+          "1920",
+          1920
+        ],
+        [
+          "2027",
+          2027
+        ],
+        [
+          "2100",
+          2100
+        ],
+        [
+          "2101",
+          null
+        ],
+        [
+          "2007.5",
+          null
+        ],
+        [
+          "-2007",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "birthYearField": {
+        "basis": "KR-AGE-FIELD-YEAR-001: Invalid birthYear retracts manNai and recovers cleanly",
+        "field": "birthYear",
+        "outputId": "manNai",
+        "evaluationDate": "2027-01-01",
+        "valid": [
+          "2008",
+          18
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "1919",
+            null
+          ],
+          [
+            "2101",
+            null
+          ],
+          [
+            "2008.5",
+            null
+          ],
+          [
+            "-2008",
+            null
+          ],
+          [
+            "2000",
+            26
+          ],
+          [
+            "2008",
+            18
+          ]
+        ]
+      },
+      "birthDateField": {
+        "basis": "KR-AGE-FIELD-DATE-001: Impossible ISO calendar date (e.g. non-leap Feb 29) retracts output",
+        "field": "birthDate",
+        "outputId": "manNai",
+        "evaluationDate": "2027-01-01",
+        "valid": [
+          "2008-01-05",
+          18
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "2023-02-29",
+            null
+          ],
+          [
+            "2026-04-31",
+            null
+          ],
+          [
+            "2008/01/05",
+            null
+          ],
+          [
+            "2008-01-05",
+            18
+          ]
+        ]
+      },
+      "birthDayLeapField": {
+        "basis": "KR-AGE-FIELD-DAY-001: Feb 29 day part in non-leap year retracts output via DAG hardMax check",
+        "field": "birthDay",
+        "outputId": "manNai",
+        "evaluationDate": "2027-01-01",
+        "valid": [
+          {
+            "birthDate": "2004-02-29",
+            "birthYear": "2004",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refDate": "2027-01-01",
+            "refYear": "2027",
+            "refMonth": "1",
+            "refDay": "1"
+          },
+          22
+        ],
+        "cases": [
+          [
+            {
+              "birthDate": "2004-02-29",
+              "birthYear": "2023",
+              "birthMonth": "2",
+              "birthDay": "29",
+              "refDate": "2027-01-01",
+              "refYear": "2027",
+              "refMonth": "1",
+              "refDay": "1"
+            },
+            null
+          ],
+          [
+            {
+              "birthDate": "2004-02-28",
+              "birthYear": "2004",
+              "birthMonth": "2",
+              "birthDay": "28",
+              "refDate": "2027-01-01",
+              "refYear": "2027",
+              "refMonth": "1",
+              "refDay": "1"
+            },
+            22
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "leapDayNonLeap2023": {
+        "basis": "KR-CIVIL-ACT-160-3-LEAP2004: Non-leap year advances Feb 29 birth on Mar 1 00:00 (not Feb 28)",
+        "field": "refDate",
+        "outputId": "manNai",
+        "evaluationDate": "2023-06-28",
+        "before": [
+          {
+            "birthDate": "2004-02-29",
+            "refDate": "2023-02-28",
+            "birthYear": "2004",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refYear": "2023",
+            "refMonth": "2",
+            "refDay": "28"
+          },
+          18
+        ],
+        "at": [
+          {
+            "birthDate": "2004-02-29",
+            "refDate": "2023-03-01",
+            "birthYear": "2004",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refYear": "2023",
+            "refMonth": "3",
+            "refDay": "1"
+          },
+          19
+        ],
+        "after": [
+          {
+            "birthDate": "2004-02-29",
+            "refDate": "2023-03-02",
+            "birthYear": "2004",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refYear": "2023",
+            "refMonth": "3",
+            "refDay": "2"
+          },
+          19
+        ]
+      },
+      "leapDayLeap2020": {
+        "basis": "KR-CIVIL-ACT-160-2-LEAP2000: Leap year advances Feb 29 birth on Feb 29 00:00",
+        "field": "refDate",
+        "outputId": "manNai",
+        "evaluationDate": "2023-06-28",
+        "before": [
+          {
+            "birthDate": "2000-02-29",
+            "refDate": "2020-02-28",
+            "birthYear": "2000",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refYear": "2020",
+            "refMonth": "2",
+            "refDay": "28"
+          },
+          19
+        ],
+        "at": [
+          {
+            "birthDate": "2000-02-29",
+            "refDate": "2020-02-29",
+            "birthYear": "2000",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refYear": "2020",
+            "refMonth": "2",
+            "refDay": "29"
+          },
+          20
+        ],
+        "after": [
+          {
+            "birthDate": "2000-02-29",
+            "refDate": "2020-03-01",
+            "birthYear": "2000",
+            "birthMonth": "2",
+            "birthDay": "29",
+            "refYear": "2020",
+            "refMonth": "3",
+            "refDay": "1"
+          },
+          20
+        ]
+      },
+      "civilMajority19": {
+        "basis": "KR-CIVIL-ACT-4-MAJORITY: Civil Act majority reached at Man-Nai 19 on birthday",
+        "field": "refDate",
+        "outputId": "adultEligible",
+        "evaluationDate": "2026-07-10",
+        "before": [
+          {
+            "birthDate": "2007-07-10",
+            "refDate": "2026-07-09",
+            "birthYear": "2007",
+            "birthMonth": "7",
+            "birthDay": "10",
+            "refYear": "2026",
+            "refMonth": "7",
+            "refDay": "9"
+          },
+          false
+        ],
+        "at": [
+          {
+            "birthDate": "2007-07-10",
+            "refDate": "2026-07-10",
+            "birthYear": "2007",
+            "birthMonth": "7",
+            "birthDay": "10",
+            "refYear": "2026",
+            "refMonth": "7",
+            "refDay": "10"
+          },
+          true
+        ],
+        "after": [
+          {
+            "birthDate": "2007-07-10",
+            "refDate": "2026-07-11",
+            "birthYear": "2007",
+            "birthMonth": "7",
+            "birthDay": "10",
+            "refYear": "2026",
+            "refMonth": "7",
+            "refDay": "11"
+          },
+          true
+        ]
+      },
+      "youthAlcoholYeon19": {
+        "basis": "KR-YOUTH-ACT-2-1-JAN1: Alcohol/tobacco exclusion activates on Jan 1 of year turning 19",
+        "field": "refDate",
+        "outputId": "alcoholEligible",
+        "evaluationDate": "2026-01-01",
+        "before": [
+          {
+            "birthDate": "2007-12-31",
+            "refDate": "2025-12-31",
+            "birthYear": "2007",
+            "birthMonth": "12",
+            "birthDay": "31",
+            "refYear": "2025",
+            "refMonth": "12",
+            "refDay": "31"
+          },
+          false
+        ],
+        "at": [
+          {
+            "birthDate": "2007-12-31",
+            "refDate": "2026-01-01",
+            "birthYear": "2007",
+            "birthMonth": "12",
+            "birthDay": "31",
+            "refYear": "2026",
+            "refMonth": "1",
+            "refDay": "1"
+          },
+          true
+        ],
+        "after": [
+          {
+            "birthDate": "2007-12-31",
+            "refDate": "2026-01-02",
+            "birthYear": "2007",
+            "birthMonth": "12",
+            "birthDay": "31",
+            "refYear": "2026",
+            "refMonth": "1",
+            "refDay": "2"
+          },
+          true
+        ]
+      },
+      "votingMan18": {
+        "basis": "KR-ELECTION-ACT-15-VOTE: Voting right activates at Man-Nai 18 on birthday",
+        "field": "refDate",
+        "outputId": "voteEligible",
+        "evaluationDate": "2026-05-15",
+        "before": [
+          {
+            "birthDate": "2008-05-15",
+            "refDate": "2026-05-14",
+            "birthYear": "2008",
+            "birthMonth": "5",
+            "birthDay": "15",
+            "refYear": "2026",
+            "refMonth": "5",
+            "refDay": "14"
+          },
+          false
+        ],
+        "at": [
+          {
+            "birthDate": "2008-05-15",
+            "refDate": "2026-05-15",
+            "birthYear": "2008",
+            "birthMonth": "5",
+            "birthDay": "15",
+            "refYear": "2026",
+            "refMonth": "5",
+            "refDay": "15"
+          },
+          true
+        ],
+        "after": [
+          {
+            "birthDate": "2008-05-15",
+            "refDate": "2026-05-16",
+            "birthYear": "2008",
+            "birthMonth": "5",
+            "birthDay": "15",
+            "refYear": "2026",
+            "refMonth": "5",
+            "refDay": "16"
+          },
+          true
+        ]
+      }
+    }
+  }
+}

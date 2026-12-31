@@ -1,6 +1,28 @@
 'use strict';
 
-// Pure calculation engine (exported for Node tests, safe in browser & offline.html)
+// Dual-environment bridge: loads compiled single-repo calculator-kit & descriptor
+// in both classic browser / offline.html scripts and CommonJS Node unit tests.
+const _CK = (typeof globalThis !== 'undefined' && globalThis.CalculatorKit)
+  ? globalThis.CalculatorKit
+  : (typeof require === 'function' ? require('./calc-kit.js') : null);
+const _CD = (typeof globalThis !== 'undefined' && globalThis.CalculatorDescriptor)
+  ? globalThis.CalculatorDescriptor
+  : (typeof require === 'function' ? require('./calc-descriptor.js') : null);
+
+if (!_CK || !_CD) {
+  throw new Error('calculator-kit runtime or descriptor failed to load');
+}
+
+const LAW_META = Object.freeze({
+  ..._CD.LAW_META,
+  region: 'KR',
+  taxYear: 2027,
+  effectiveFrom: '2023-06-28',
+  reviewDue: '2027-12-31',
+  authority: 'Ministry of Government Legislation (MOLEG) & National Law Information Center',
+  officialUrl: 'https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%ED%96%89%EC%A0%95%EA%B8%B0%EB%B3%B8%EB%B2%95'
+});
+const CALC_ENGINE = _CK.createCalculatorEngine(_CD);
 const MIN_YEAR = 1920;
 
 const ZODIAC_DATA = [
@@ -40,23 +62,12 @@ function formatYmd(y, m, d) {
 }
 
 function parseYmd(str) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '').trim());
-  if (!m) return null;
-  const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
-  if (month < 1 || month > 12) return null;
-  const maxD = daysInMonth(year, month);
-  if (day < 1 || day > maxD) return null;
-  return { year, month, day };
+  const parsed = _CK.parseStrictIsoDate(typeof str === 'string' ? str.trim() : '');
+  if (parsed.status !== 'ok') return null;
+  return { year: parsed.value.year, month: parsed.value.month, day: parsed.value.day };
 }
 
-function toUtcDays(y, m, d) {
-  return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
-}
-
-function getZodiac(year) {
-  const bIdx = ((year - 4) % 12 + 12) % 12;
-  const sIdx = ((year - 4) % 10 + 10) % 10;
-  const prevIdx = (bIdx + 11) % 12;
+function formatZodiacFromIndices(sIdx, bIdx, prevIdx) {
   const animal = ZODIAC_DATA[bIdx];
   const prevAnimal = ZODIAC_DATA[prevIdx];
   return {
@@ -68,86 +79,119 @@ function getZodiac(year) {
   };
 }
 
+function getZodiac(year) {
+  const bIdx = ((year - 4) % 12 + 12) % 12;
+  const sIdx = ((year - 4) % 10 + 10) % 10;
+  return formatZodiacFromIndices(sIdx, bIdx, (bIdx + 11) % 12);
+}
+
 function birthdayDateInYear(birthMonth, birthDay, targetYear) {
-  // Under Korean Civil Act Art. 158 & 160, Feb 29 births turn a year older at 00:00 on Mar 1 in non-leap years.
+  // Under Korean Civil Act Arts. 158, 159 & 160(3), Feb 29 births advance at 00:00 on Mar 1 in non-leap years.
   if (birthMonth === 2 && birthDay === 29 && daysInMonth(targetYear, 2) < 29) {
     return { year: targetYear, month: 3, day: 1 };
   }
   return { year: targetYear, month: birthMonth, day: Math.min(birthDay, daysInMonth(targetYear, birthMonth)) };
 }
 
-function computeKoreanAges(birth, ref) {
-  const by = birth.year, bm = birth.month, bd = birth.day;
-  const ry = ref.year, rm = ref.month, rd = ref.day;
+function resolveEvalDateForKit(opts = {}) {
+  if (opts && opts.evaluationDate) return opts.evaluationDate;
+  const now = new Date();
+  const todayIso = formatYmd(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  if (todayIso >= LAW_META.effectiveFrom && todayIso <= LAW_META.effectiveTo) {
+    return todayIso;
+  }
+  return LAW_META.effectiveFrom;
+}
 
-  const birthDays = toUtcDays(by, bm, bd);
-  const refDays = toUtcDays(ry, rm, rd);
-  const isFuture = birthDays > refDays;
+function computeKoreanAges(birth, ref, opts = {}) {
+  const birthIso = formatYmd(birth.year, birth.month, birth.day);
+  const refIso = formatYmd(ref.year, ref.month, ref.day);
+  const evalDate = resolveEvalDateForKit(opts);
+  const evalRes = CALC_ENGINE.evaluate({
+    birthDate: birthIso,
+    refDate: refIso,
+    birthYear: String(birth.year),
+    birthMonth: String(birth.month),
+    birthDay: String(birth.day),
+    refYear: String(ref.year),
+    refMonth: String(ref.month),
+    refDay: String(ref.day)
+  }, { evaluationDate: evalDate });
 
-  const yeonNai = ry - by;
-  const koreanAge = yeonNai + 1;
-
-  // Man-Nai
-  const bdayThisYear = birthdayDateInYear(bm, bd, ry);
-  const bdayThisYearDays = toUtcDays(bdayThisYear.year, bdayThisYear.month, bdayThisYear.day);
-  const birthdayPassed = refDays >= bdayThisYearDays;
-  const isBirthdayToday = !isFuture && rm === bdayThisYear.month && rd === bdayThisYear.day;
-
-  let manNai = isFuture ? 0 : (birthdayPassed ? yeonNai : yeonNai - 1);
-  if (manNai < 0) manNai = 0;
-
-  // Infant months (< 1 year old)
-  let months = 0;
-  if (!isFuture && manNai === 0) {
-    months = (ry - by) * 12 + (rm - bm);
-    if (rd < bd) months -= 1;
-    if (months < 0) months = 0;
+  if (!evalRes.actionsAllowed || !evalRes.snapshot) {
+    throw new RangeError(`Invalid age calculation input (${evalRes.errorField || 'input'}: ${evalRes.reason || evalRes.status})`);
   }
 
-  // Days until next birthday
-  let daysToNextBday = 0;
-  if (!isFuture && !isBirthdayToday) {
-    const nextBday = birthdayPassed ? birthdayDateInYear(bm, bd, ry + 1) : bdayThisYear;
-    daysToNextBday = toUtcDays(nextBday.year, nextBday.month, nextBday.day) - refDays;
-  }
-
-  // Legal milestones
-  const alcoholYear = by + 19;
-  const alcoholEligible = yeonNai >= 19;
-
-  const militaryYear = by + 19;
-  const militaryEligible = yeonNai >= 19;
-
-  const voteDate = birthdayDateInYear(bm, bd, by + 18);
-  const voteEligible = !isFuture && manNai >= 18;
-
-  const adultDate = birthdayDateInYear(bm, bd, by + 19);
-  const adultEligible = !isFuture && manNai >= 19;
+  const out = evalRes.snapshot.outputs;
+  const num = v => Number(v);
+  const zodiac = formatZodiacFromIndices(
+    num(out.zodiacStemIdx),
+    num(out.zodiacBranchIdx),
+    num(out.zodiacPrevBranchIdx)
+  );
 
   return {
-    isFuture,
-    manNai,
-    yeonNai,
-    koreanAge,
-    months,
-    birthdayPassed,
-    isBirthdayToday,
-    daysToNextBday,
-    zodiac: getZodiac(by),
+    isFuture: Boolean(out.isFuture),
+    manNai: num(out.manNai),
+    yeonNai: num(out.yeonNai),
+    koreanAge: num(out.koreanAge),
+    months: num(out.months),
+    birthdayPassed: Boolean(out.birthdayPassed),
+    isBirthdayToday: Boolean(out.isBirthdayToday),
+    daysToNextBday: num(out.daysToNextBday),
+    yeonManDiff: num(out.yeonManDiff),
+    koreanManDiff: num(out.koreanManDiff),
+    zodiac,
     milestones: {
-      alcohol: { eligible: alcoholEligible, year: alcoholYear },
-      military: { eligible: militaryEligible, year: militaryYear },
-      vote: { eligible: voteEligible, date: formatYmd(voteDate.year, voteDate.month, voteDate.day) },
-      adult: { eligible: adultEligible, date: formatYmd(adultDate.year, adultDate.month, adultDate.day) }
-    }
+      alcohol: { eligible: Boolean(out.alcoholEligible), year: num(out.alcoholYear) },
+      military: { eligible: Boolean(out.militaryEligible), year: num(out.militaryYear) },
+      vote: {
+        eligible: Boolean(out.voteEligible),
+        date: formatYmd(num(out.voteYear), num(out.voteMonth), num(out.voteDay))
+      },
+      adult: {
+        eligible: Boolean(out.adultEligible),
+        date: formatYmd(num(out.adultYear), num(out.adultMonth), num(out.adultDay))
+      }
+    },
+    reviewNotice: evalRes.reviewNotice,
+    shareFragment: evalRes.snapshot.shareFragment
   };
+}
+
+function createAgeStateStorage(maxYear) {
+  const isValidStateObj = obj => {
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return false;
+    const b = parseYmd(obj.birth);
+    const r = parseYmd(obj.ref);
+    return Boolean(b && r && b.year >= MIN_YEAR && b.year <= maxYear && r.year >= MIN_YEAR && r.year <= 2100);
+  };
+  const makeDefault = () => ({
+    schemaVersion: 2,
+    birth: formatYmd(Math.min(maxYear, Math.max(MIN_YEAR, 2008)), 1, 5),
+    ref: formatYmd(Math.min(2100, Math.max(MIN_YEAR, 2027)), 1, 1)
+  });
+  return _CK.createRevisionSafeStorage({
+    appId: 'kr-age-man',
+    legacyKey: 'kr-age-man.state',
+    v2Key: 'kr-age-man.state.v2',
+    targetSchemaVersion: 2,
+    defaultState: makeDefault(),
+    validateV2: s => s?.schemaVersion === 2 && isValidStateObj(s),
+    transformV1ToV2: v1 => {
+      if (!isValidStateObj(v1)) return null;
+      return { schemaVersion: 2, birth: v1.birth, ref: v1.ref };
+    },
+    projectV2ToV1: v2 => {
+      if (!isValidStateObj(v2)) return { lossless: false, v1State: null };
+      return { lossless: true, v1State: { schemaVersion: 1, birth: v2.birth, ref: v2.ref } };
+    }
+  });
 }
 
 if (typeof document !== 'undefined') {
   const el = id => document.getElementById(id);
   const storageLangKey = 'kr-age-man.language';
-  const storageStateKey = 'kr-age-man.state';
-  const SCHEMA_VERSION = 1;
 
   const now = new Date();
   const today = { year: now.getFullYear(), month: now.getMonth() + 1, day: now.getDate() };
@@ -166,11 +210,12 @@ if (typeof document !== 'undefined') {
   }
 
   const DEFAULT_BIRTH = getSampleBirth();
+  const stateStorage = createAgeStateStorage(MAX_YEAR);
   let state = { birth: { ...DEFAULT_BIRTH }, ref: { ...today } };
   let previousSnapshot = null;
   let dirty = false;
 
-  // Safe browser storage helpers
+  // Safe browser storage helpers (isolated get/set/remove calls for archive compatibility)
   function safeGet(key) {
     try { return localStorage.getItem(key); } catch { return null; }
   }
@@ -322,6 +367,14 @@ if (typeof document !== 'undefined') {
     el('yeonNaiVal').textContent = String(res.yeonNai);
     el('koreanAgeVal').textContent = String(res.koreanAge);
 
+    for (const id of ['manNaiVal', 'yeonNaiVal', 'koreanAgeVal']) {
+      const value = el(id);
+      if (res.isFuture) value.textContent = '—';
+      value.nextElementSibling.hidden = res.isFuture;
+      if (res.isFuture) value.setAttribute('aria-label', t.bdayFuture);
+      else value.removeAttribute('aria-label');
+    }
+
     // Birthday status pill
     let bdayText;
     if (res.isFuture) bdayText = t.bdayFuture;
@@ -376,35 +429,35 @@ if (typeof document !== 'undefined') {
   }
 
   function saveState() {
-    safeSet(storageStateKey, JSON.stringify({
-      schemaVersion: SCHEMA_VERSION,
+    stateStorage.save({
+      schemaVersion: 2,
       birth: formatYmd(state.birth.year, state.birth.month, state.birth.day),
       ref: formatYmd(state.ref.year, state.ref.month, state.ref.day)
-    }));
+    });
+  }
+
+  function applyHashState() {
+    // Strictly validate URL hash parameters (#birth=YYYY-MM-DD&ref=YYYY-MM-DD or #v=1&birthDate=...&refDate=...)
+    // without overwriting stored state; malformed hashes fail closed to stored/default state.
+    const parsedHash = _CK.parseStrictScenarioHash(location.hash, ['v', 'birth', 'ref', 'birthDate', 'refDate']);
+    if (parsedHash.status !== 'valid') return false;
+    const hashBirth = parseYmd(parsedHash.params.birth || parsedHash.params.birthDate);
+    const hashTarget = parseYmd(parsedHash.params.ref || parsedHash.params.refDate);
+    if (!hashBirth || hashBirth.year < MIN_YEAR || hashBirth.year > MAX_YEAR) return false;
+    state.birth = hashBirth;
+    if (hashTarget && hashTarget.year >= MIN_YEAR && hashTarget.year <= 2100) state.ref = hashTarget;
+    return true;
   }
 
   function loadInitialState() {
-    // URL hash parameters (#birth=YYYY-MM-DD&ref=YYYY-MM-DD) apply for this view without overwriting stored state.
-    const hashParams = new URLSearchParams(location.hash.replace(/^#/, ''));
-    const hashBirth = parseYmd(hashParams.get('birth'));
-    const hashTarget = parseYmd(hashParams.get('ref'));
-    if (hashBirth && hashBirth.year >= MIN_YEAR && hashBirth.year <= MAX_YEAR) {
-      state.birth = hashBirth;
-      if (hashTarget && hashTarget.year >= MIN_YEAR && hashTarget.year <= 2100) state.ref = hashTarget;
-      return;
-    }
-    const raw = safeGet(storageStateKey);
-    if (!raw) return;
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object') {
-        const b = parseYmd(parsed.birth);
-        const r = parseYmd(parsed.ref);
-        if (b && b.year >= MIN_YEAR && b.year <= MAX_YEAR) state.birth = b;
-        if (r && r.year >= MIN_YEAR && r.year <= 2100) state.ref = r;
-      }
-    } catch {
-      // Corrupt JSON falls back safely to defaults.
+    if (applyHashState()) return;
+
+    const loaded = stateStorage.load();
+    if (loaded && loaded.status !== 'fresh-default' && loaded.state) {
+      const b = parseYmd(loaded.state.birth);
+      const r = parseYmd(loaded.state.ref);
+      if (b && b.year >= MIN_YEAR && b.year <= MAX_YEAR) state.birth = b;
+      if (r && r.year >= MIN_YEAR && r.year <= 2100) state.ref = r;
     }
   }
 
@@ -458,6 +511,12 @@ if (typeof document !== 'undefined') {
     translate();
   };
   window.addEventListener('languagechange', () => { if (!choice) translate(); });
+  window.addEventListener('hashchange', () => {
+    if (applyHashState()) {
+      populateDayOptions(currentLang());
+      render();
+    }
+  });
 
   el('help').onclick = () => dialog.showModal();
 
@@ -507,7 +566,7 @@ if (typeof document !== 'undefined') {
     render();
   };
 
-  // Share / Copy Summary (R053 + R102)
+  // Share / Copy Summary (R053 + R102, preserving legacy #birth=...&ref=... links)
   el('shareBtn').onclick = async () => {
     const lang = currentLang();
     const t = messages[lang];
@@ -526,9 +585,9 @@ if (typeof document !== 'undefined') {
     const summary = formatTemplate(t.shareSummary, {
       ref: refStr,
       birth: birthStr,
-      manNai: manStr,
-      yeonNai: `${res.yeonNai}${t.unitAge}`,
-      koreanAge: `${res.koreanAge}${t.unitAge}`,
+      manNai: res.isFuture ? t.bdayFuture : manStr,
+      yeonNai: res.isFuture ? t.bdayFuture : `${res.yeonNai}${t.unitAge}`,
+      koreanAge: res.isFuture ? t.bdayFuture : `${res.koreanAge}${t.unitAge}`,
       zodiac: zodiacStr,
       url: shareUrl
     });
@@ -542,22 +601,20 @@ if (typeof document !== 'undefined') {
       }
     }
     try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.copiedToast);
-        return;
-      }
+      await copyWithFallback(summary);
+      showToast(t.copiedToast);
+      return;
     } catch {}
     showToast(t.copyFailedToast, 2400);
   };
 
-  // Reset with Undo (R099)
+  // Reset with Undo (R099) — save defaults through stateStorage so CAS revision stays synchronized for Undo.
   el('resetBtn').onclick = () => {
     const t = messages[currentLang()];
     previousSnapshot = { birth: { ...state.birth }, ref: { ...state.ref } };
     state = { birth: { ...DEFAULT_BIRTH }, ref: { ...today } };
     dirty = false;
-    safeRemove(storageStateKey);
+    saveState();
     populateDayOptions(currentLang());
     render();
     showToast(t.resetToast, 4200, true);
@@ -588,6 +645,37 @@ if (typeof document !== 'undefined') {
   translate();
 }
 
+async function copyWithFallback(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {}
+  }
+  const previous = document.activeElement;
+  const field = document.createElement('textarea');
+  field.readOnly = true;
+  field.value = text;
+  field.style.cssText = 'position:fixed;inset:0 auto auto 0;width:1px;height:1px;opacity:0';
+  (document.querySelector('dialog:modal') || document.body).appendChild(field);
+  try {
+    field.select();
+    if (!document.execCommand('copy')) throw Error('Copy unavailable');
+  } finally {
+    field.remove();
+    previous?.focus({ preventScroll: true });
+  }
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { computeKoreanAges, getZodiac, daysInMonth, parseYmd, formatYmd, birthdayDateInYear };
+  module.exports = {
+    LAW_META,
+    computeKoreanAges,
+    getZodiac,
+    daysInMonth,
+    parseYmd,
+    formatYmd,
+    birthdayDateInYear,
+    createAgeStateStorage
+  };
 }

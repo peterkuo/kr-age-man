@@ -10,7 +10,9 @@ import { validateDirectoryNames } from './directory-names.mjs';
 
 const require = createRequire(import.meta.url);
 const { messages, detectLanguage } = require('../locales.js');
-const { computeKoreanAges, getZodiac, daysInMonth } = require('../app.js');
+const { LAW_META, computeKoreanAges, getZodiac, daysInMonth, parseYmd, createAgeStateStorage } = require('../app.js');
+const CalculatorKit = require('../calc-kit.js');
+const CalculatorDescriptor = require('../calc-descriptor.js');
 const read = file => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -84,7 +86,8 @@ test('one portable file with same version and full license', () => {
   assert.ok(html.includes(read('LICENSE').trimEnd()));
   assert.match(read('version.js').trim(), /^const RELEASE = 'v(?:\d{3}|[1-9]\d{3,})';$/);
   assert.ok(html.includes(read('version.js').trim()));
-  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '');
+  const stripped = html.replace(/<a id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?[^"]*" target="_blank" rel="noopener noreferrer" data-text="feedback">[^<]*<\/a>/g, '').replace('<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">TaiOne Web Apps ↗</a>', '');
+  assert.ok(html.includes('<a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">TaiOne Web Apps ↗</a>'));
   assert.doesNotMatch(stripped, /(?:href|src)\s*=|goatcounter|google-site-verification/i);
   assert.match(html, /id="feedback" href="https:\/\/peterkuo\.github\.io\/webApps\/feedback\/\?app=[^"&]+&amp;lang=en"/);
   assert.doesNotMatch(read('style.css'), /@import\b|url\(/i);
@@ -404,4 +407,102 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     const wired = new RegExp(`(['"\`#])${escaped}\\b`).test(scripts);
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
+});
+
+test('calculator-kit L1 runtime parity, LAW_META, independent oracles, and Civil Act 160(3) infant edge', () => {
+  assert.deepEqual({ ...LAW_META }, CalculatorDescriptor.LAW_META);
+  assert.equal(LAW_META.region, 'KR');
+  assert.equal(LAW_META.effectiveFrom, '2023-06-28');
+  assert.equal(LAW_META.timeZone, 'Asia/Seoul');
+  assert.equal(CalculatorDescriptor.id, 'kr-age-man');
+  assert.equal(CalculatorDescriptor.modules, undefined);
+  assert.deepEqual(CalculatorDescriptor.templates, ['C', 'D', 'E']);
+
+  const oracleDoc = JSON.parse(read('tools/oracles/index.json'));
+  const engine = CalculatorKit.createCalculatorEngine(CalculatorDescriptor);
+  for (const oc of oracleDoc.cases) {
+    const res = engine.evaluate(oc.input, oc.evaluationDate ? { evaluationDate: oc.evaluationDate } : {});
+    assert.equal(res.actionsAllowed, true, oc.id);
+    for (const [k, exp] of Object.entries(oc.expected)) {
+      const got = res.snapshot.outputs[k];
+      assert.equal(typeof got === 'bigint' ? got.toString() : got, exp, `${oc.id}.${k}`);
+    }
+  }
+
+  // Cross-check exported computeKoreanAges wrapper on infant Jan 31 -> Feb 28 (0 mo) vs Mar 1 (1 mo)
+  const feb28 = computeKoreanAges({ year: 2026, month: 1, day: 31 }, { year: 2026, month: 2, day: 28 }, { evaluationDate: '2026-02-28' });
+  assert.equal(feb28.manNai, 0);
+  assert.equal(feb28.months, 0);
+  const mar01 = computeKoreanAges({ year: 2026, month: 1, day: 31 }, { year: 2026, month: 3, day: 1 }, { evaluationDate: '2026-03-01' });
+  assert.equal(mar01.manNai, 0);
+  assert.equal(mar01.months, 1);
+
+  // Pre-birth and impossible calendar dates
+  const pre = computeKoreanAges({ year: 2027, month: 5, day: 1 }, { year: 2026, month: 7, day: 6 }, { evaluationDate: '2026-07-06' });
+  assert.equal(pre.isFuture, true);
+  assert.equal(pre.milestones.alcohol.eligible, false);
+  assert.equal(pre.milestones.adult.eligible, false);
+  assert.equal(parseYmd('2023-02-29'), null);
+  assert.throws(() => computeKoreanAges({ year: 2023, month: 2, day: 29 }, { year: 2027, month: 1, day: 1 }));
+});
+
+test('strict URL scenario hash parsing rejects malformed fragments while preserving legacy keys', () => {
+  const allowed = ['v', 'birth', 'ref', 'birthDate', 'refDate'];
+  const legacyOk = CalculatorKit.parseStrictScenarioHash('#birth=2007-07-10&ref=2026-07-06', allowed);
+  assert.equal(legacyOk.status, 'valid');
+  assert.equal(legacyOk.params.birth, '2007-07-10');
+
+  const kitOk = CalculatorKit.parseStrictScenarioHash('#v=1&birthDate=2004-02-29&refDate=2023-03-01', allowed);
+  assert.equal(kitOk.status, 'valid');
+  assert.equal(kitOk.params.birthDate, '2004-02-29');
+
+  for (const bad of ['#?birth=2007-07-10', '#birth=2007-07-10&&ref=2026-07-06', '#evil=1', '#birth=2007-07-10&birth=2008-01-01']) {
+    assert.equal(CalculatorKit.parseStrictScenarioHash(bad, allowed).status, 'invalid', bad);
+  }
+});
+
+test('lossless v1 -> v2 storage migration, save/mirror, rollback, and re-upgrade preserve user dates', () => {
+  const mem = new Map();
+  const adapter = {
+    get: k => (mem.has(k) ? mem.get(k) : null),
+    set: (k, v) => { mem.set(k, String(v)); return true; },
+    remove: k => { mem.delete(k); return true; }
+  };
+  const makeStore = () => CalculatorKit.createRevisionSafeStorage({
+    appId: 'kr-age-man',
+    legacyKey: 'kr-age-man.state',
+    v2Key: 'kr-age-man.state.v2',
+    targetSchemaVersion: 2,
+    defaultState: { schemaVersion: 2, birth: '2008-01-05', ref: '2027-01-01' },
+    validateV2: s => s?.schemaVersion === 2 && Boolean(parseYmd(s.birth)) && Boolean(parseYmd(s.ref)),
+    transformV1ToV2: v1 => (parseYmd(v1?.birth) && parseYmd(v1?.ref) ? { schemaVersion: 2, birth: v1.birth, ref: v1.ref } : null),
+    projectV2ToV1: v2 => ({ lossless: true, v1State: { schemaVersion: 1, birth: v2.birth, ref: v2.ref } }),
+    adapter
+  });
+
+  // Seed legacy v1 state + unrelated language key
+  mem.set('kr-age-man.language', 'ko');
+  mem.set('kr-age-man.state', JSON.stringify({ schemaVersion: 1, birth: '2004-02-29', ref: '2023-03-01' }));
+
+  const s1 = makeStore();
+  const l1 = s1.load();
+  assert.equal(l1.status, 'migrated-v1-to-v2');
+  assert.equal(l1.state.birth, '2004-02-29');
+  assert.equal(mem.get('kr-age-man.language'), 'ko');
+
+  // Edit in v2 -> verify mirror sync to v1
+  const saved = s1.save({ schemaVersion: 2, birth: '2000-02-29', ref: '2020-02-29' });
+  assert.equal(saved.saved, true);
+  assert.equal(saved.mirrorSaved, true);
+  assert.equal(JSON.parse(mem.get('kr-age-man.state')).birth, '2000-02-29');
+
+  // Simulate rollback (remove v2, edit in v1, then re-upgrade)
+  mem.delete('kr-age-man.state.v2');
+  mem.set('kr-age-man.state', JSON.stringify({ schemaVersion: 1, birth: '1999-12-31', ref: '2026-01-01' }));
+  const s2 = makeStore();
+  const l2 = s2.load();
+  assert.equal(l2.status, 'migrated-v1-to-v2');
+  assert.equal(l2.state.birth, '1999-12-31');
+  assert.equal(l2.state.ref, '2026-01-01');
+  assert.equal(typeof createAgeStateStorage, 'function');
 });

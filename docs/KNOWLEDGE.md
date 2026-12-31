@@ -1,6 +1,6 @@
 # kr-age-man 專案知識庫
 
-> 最後壓縮日期：2026-12-26
+> 最後壓縮日期：2027-01-01
 > 本檔為 `kr-age-man` 專案專屬知識（純標準 Markdown、隨專案 Git 保存；壓縮後 ≤ 150 行）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -34,10 +34,12 @@
 
 ### 踩坑與解法（防重踩）
 - `2026-12-26`｜`verify.mjs` 範本預設要求 `locales.js` 含 18 語系且測試 `de`/`ar`｜改寫專案 `tools/verify.mjs` 驗證 `(A)` 類 `['en', 'ko']` 字典完整性與他語回退 `en`，同時保留 `tools/directory-names.json` 18 語系嚴格校驗。
+- `2027-01-01`｜**R274 `LAW-SPEC.md` 獨立雙核更正與 `calculator-kit` 純 L1 遷移踩坑**｜① 《青少年保護法》第 2 條第 1 號「19 歲年度 1/1 除外」(`연 나이`) 係由法律第 6479 號導入，生效日為 **`2001-08-25`**（非 `2001-01-01`）；② `check-law-spec.mjs` 會驗證全文所有 `YYYY-MM-DD` 字樣，不可寫入 `2023-02-29` 當無效範例；③ `tools/history.mjs` `fixedHTML` 掃描含註解內之 `localStorage` 字樣，註解亦不得出現該識別字；④ `Reset` 不可直接 `removeItem` 繞過 `createRevisionSafeStorage`，應改走 `stateStorage.save` 維持 CAS 修訂號同步供 `Undo`；⑤ `engine.mjs` 尚未支援 `$in.<date>.year/.month/.day`，目前以 `date`＋整數分解輸入雙軌並在 DAG 驗證 `hardMax` 閏年天數。
 
 ### 🚫 故意不做／已否決方案（Anti-Patterns）
 - `2026-12-26`｜不使用生肖動物 emoji（🐭🐮🐯…）與網路農民曆 API｜違反 `TASTE.md` 零廉價感與零外部依賴原則；改採純 SVG 漢字印章搭配「1–2 月出生可能依農曆新年／立春看前一生肖」之離線精準提示。
+- `2027-01-01`｜不為了套用共用表單而犧牲 `kr-age-man` 暖紙單屏 UI，亦不因 `batch-regression.mjs` 僅支援 `Math.min` 而硬塞扭曲語意之 `compare.benefit` 節點。
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-（目前無未壓縮項目）
+- `2027-01-01`｜已完成 `v003` R274 R0 雙核（`docs/LAW-SPEC.md` `R0-VERIFIED`）與 `calculator-kit` 267 節點純 L1 同位取代（`2,200` 組三方對拍、`verify.mjs` 23/23、`verify-calc-app --smoke` 全綠、評審 2.1 自評 95/100）。

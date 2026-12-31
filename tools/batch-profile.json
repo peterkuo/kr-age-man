@@ -1,0 +1,69 @@
+{
+  "version": "1.0.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "KR-AGE-INT-YEAR-001: Gregorian integer year inputs reject fractions, negatives, and grouping separators",
+      "regional": true
+    },
+    "birthYearField": {
+      "kind": "field",
+      "basis": "KR-AGE-FIELD-YEAR-001: Invalid birthYear retracts manNai and recovers cleanly",
+      "regional": true
+    },
+    "birthDateField": {
+      "kind": "field",
+      "basis": "KR-AGE-FIELD-DATE-001: Impossible ISO calendar date (e.g. non-leap Feb 29) retracts output",
+      "regional": true
+    },
+    "birthDayLeapField": {
+      "kind": "field",
+      "basis": "KR-AGE-FIELD-DAY-001: Feb 29 day part in non-leap year retracts output via DAG hardMax check",
+      "regional": true
+    },
+    "leapDayNonLeap2023": {
+      "kind": "boundary",
+      "basis": "KR-CIVIL-ACT-160-3-LEAP2004: Non-leap year advances Feb 29 birth on Mar 1 00:00 (not Feb 28)",
+      "regional": true
+    },
+    "leapDayLeap2020": {
+      "kind": "boundary",
+      "basis": "KR-CIVIL-ACT-160-2-LEAP2000: Leap year advances Feb 29 birth on Feb 29 00:00",
+      "regional": true
+    },
+    "civilMajority19": {
+      "kind": "boundary",
+      "basis": "KR-CIVIL-ACT-4-MAJORITY: Civil Act majority reached at Man-Nai 19 on birthday",
+      "regional": true
+    },
+    "youthAlcoholYeon19": {
+      "kind": "boundary",
+      "basis": "KR-YOUTH-ACT-2-1-JAN1: Alcohol/tobacco exclusion activates on Jan 1 of year turning 19",
+      "regional": true
+    },
+    "votingMan18": {
+      "kind": "boundary",
+      "basis": "KR-ELECTION-ACT-15-VOTE: Voting right activates at Man-Nai 18 on birthday",
+      "regional": true
+    }
+  }
+}
